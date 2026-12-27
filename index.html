@@ -382,9 +382,25 @@
                 </div>
 
                 <form onsubmit="guardarNuevoProducto(event)" class="space-y-2.5">
+                    <div id="registro-auto-status" class="hidden rounded-2xl p-2.5 text-xs font-bold flex items-center gap-2 border"></div>
+
                     <div>
                         <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">CÓDIGO DE BARRAS / EAN</label>
-                        <input type="text" id="nuevo-codigo" required placeholder="Ej: 775012345678 o ROP-POL-001" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-mono focus:outline-none font-bold">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="nuevo-codigo" required placeholder="Ej: 775012345678 o ROP-POL-001" onkeydown="if(event.key==='Enter'){event.preventDefault(); consultarProductoEnCatalogoGlobal(this.value);}" class="flex-1 p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-mono focus:outline-none font-bold">
+                            <button type="button" onclick="consultarProductoEnCatalogoGlobal(document.getElementById('nuevo-codigo').value)" title="Buscar nombre e imagen automáticamente" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-black flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="registro-preview-auto" class="hidden bg-emerald-50/70 border border-emerald-200/80 p-3 rounded-2xl flex items-center gap-3">
+                        <img id="registro-auto-img" src="" class="w-14 h-14 object-cover rounded-xl bg-white border border-emerald-100 shadow-xs shrink-0 hidden" onerror="this.classList.add('hidden')">
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[9px] font-black uppercase text-emerald-700 tracking-wider block">Detectado automáticamente</span>
+                            <p id="registro-auto-nombre-preview" class="text-sm font-black text-slate-900 truncate"></p>
+                            <button type="button" onclick="desbloquearCamposRegistro()" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 underline mt-0.5 cursor-pointer">Editar nombre o foto</button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -401,7 +417,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div id="registro-campo-nombre">
                         <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">NOMBRE DEL PRODUCTO</label>
                         <input type="text" id="nuevo-nombre" required placeholder="Ej: Coca-Cola 500ml / Polo Oversize M" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none">
                     </div>
@@ -417,7 +433,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
+                    <div id="registro-campo-foto" class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
                         <span class="block text-[9px] font-black uppercase text-slate-500 tracking-wider">Fotografía del Producto</span>
                         <div class="flex items-center gap-2.5">
                             <label class="flex-1 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs">
@@ -703,7 +719,16 @@
 
             <form onsubmit="guardarCambiosEdicion(event)" class="space-y-3">
                 <input type="hidden" id="edit-codigo">
-                <div>
+                <div class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 rounded-2xl">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-700 text-xs"></i>
+                        <span class="text-[11px] font-black text-emerald-900">Modo Mamá (Solo Precio y Stock)</span>
+                    </div>
+                    <button type="button" id="btn-toggle-modo-mama" onclick="toggleModoMama()" class="text-[10px] font-black px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 shadow-xs active:scale-95 transition-all cursor-pointer">
+                        Desbloquear todo
+                    </button>
+                </div>
+                <div id="edit-grupo-nombre">
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">NOMBRE</label>
                     <input type="text" id="edit-nombre" required class="w-full p-3 bg-white/70 border border-slate-200/80 rounded-2xl text-sm font-semibold focus:outline-none">
                 </div>
@@ -718,7 +743,7 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
+                <div id="edit-grupo-foto" class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
                     <span class="block text-[9px] font-black uppercase text-slate-500 tracking-wider">Fotografía</span>
                     <div class="flex items-center gap-2.5">
                         <label class="flex-1 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs">
@@ -739,7 +764,7 @@
                     Guardar Cambios en Sheets
                 </button>
 
-                <button type="button" onclick="confirmarEliminarProductoModal()" class="w-full bg-red-50 hover:bg-red-100 active:scale-[0.98] text-red-600 border border-red-200/80 py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2 mt-2 cursor-pointer">
+                <button id="edit-btn-eliminar" type="button" onclick="confirmarEliminarProductoModal()" class="w-full bg-red-50 hover:bg-red-100 active:scale-[0.98] text-red-600 border border-red-200/80 py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2 mt-2 cursor-pointer">
                     <i class="fa-solid fa-trash-can"></i> Eliminar Producto Permanentemente
                 </button>
             </form>
@@ -934,6 +959,8 @@
         let historialVentas = JSON.parse(localStorage.getItem('bodega_historial_ventas')) || [];
         let ultimoTicketEmitido = null;
         let ventaAAnularPendiente = null;
+        let modoMama = localStorage.getItem('bodega_modo_mama') !== 'false';
+        let lookupAbortController = null;
 
         let toastTimeout = null;
         function mostrarToast(mensaje, icono = "fa-circle-check", color = "text-emerald-600") {
@@ -953,6 +980,187 @@
 
         function normalizarTexto(txt) {
             return String(txt || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function variantesCodigo(cod) {
+            const limpio = String(cod || '').trim();
+            if (!limpio) return [];
+            const sinEspacios = limpio.replace(/\s+/g, '');
+            const variantes = new Set([limpio, sinEspacios]);
+            if (/^\d+$/.test(sinEspacios)) {
+                const sinCeros = sinEspacios.replace(/^0+/, '') || '0';
+                variantes.add(sinCeros);
+                if (sinEspacios.length === 12) variantes.add('0' + sinEspacios);
+                if (sinEspacios.length === 13 && sinEspacios.startsWith('0')) variantes.add(sinEspacios.slice(1));
+            }
+            return Array.from(variantes);
+        }
+
+        function buscarProductoPorCodigo(cod) {
+            const vars = variantesCodigo(cod).map(v => normalizarTexto(v));
+            if (!vars.length) return null;
+            const lista = Object.values(inventario);
+            for (const v of vars) {
+                const exacto = lista.find(p => normalizarTexto(p.codigo) === v);
+                if (exacto) return exacto;
+            }
+            return lista.find(p => {
+                const pVars = variantesCodigo(p.codigo).map(x => normalizarTexto(x));
+                return pVars.some(pv => vars.includes(pv));
+            }) || null;
+        }
+
+        function mostrarEstadoAutoRegistro(tipo, mensaje) {
+            const box = document.getElementById('registro-auto-status');
+            if (!box) return;
+            if (!mensaje) {
+                box.classList.add('hidden');
+                return;
+            }
+            const estilos = {
+                loading: 'bg-sky-50 border-sky-200 text-sky-800',
+                ok: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                warn: 'bg-amber-50 border-amber-200 text-amber-800'
+            };
+            const iconos = {
+                loading: 'fa-solid fa-spinner fa-spin',
+                ok: 'fa-solid fa-circle-check',
+                warn: 'fa-solid fa-circle-info'
+            };
+            box.className = `rounded-2xl p-2.5 text-xs font-bold flex items-center gap-2 border ${estilos[tipo] || estilos.warn}`;
+            box.innerHTML = `<i class="${iconos[tipo] || iconos.warn}"></i><span>${mensaje}</span>`;
+            box.classList.remove('hidden');
+        }
+
+        function desbloquearCamposRegistro() {
+            document.getElementById('registro-preview-auto')?.classList.add('hidden');
+            document.getElementById('registro-campo-nombre')?.classList.remove('hidden');
+            document.getElementById('registro-campo-foto')?.classList.remove('hidden');
+            document.getElementById('nuevo-nombre')?.focus();
+        }
+
+        function resetearEstadoAutoRegistro() {
+            mostrarEstadoAutoRegistro(null, '');
+            document.getElementById('registro-preview-auto')?.classList.add('hidden');
+            document.getElementById('registro-campo-nombre')?.classList.remove('hidden');
+            document.getElementById('registro-campo-foto')?.classList.remove('hidden');
+        }
+
+        async function consultarProductoEnCatalogoGlobal(rawCodigo) {
+            const cod = String(rawCodigo || '').trim();
+            if (!cod || cod.length < 6) {
+                mostrarEstadoAutoRegistro('warn', 'Escribe o escanea un código de barras válido.');
+                return;
+            }
+
+            if (lookupAbortController) lookupAbortController.abort();
+            lookupAbortController = new AbortController();
+            const signal = lookupAbortController.signal;
+
+            mostrarEstadoAutoRegistro('loading', `Buscando ${cod} en catálogo de productos...`);
+            resetearEstadoAutoRegistro();
+            mostrarEstadoAutoRegistro('loading', `Buscando ${cod} en catálogo de productos...`);
+
+            const candidatos = variantesCodigo(cod).filter(v => /^\d{8,14}$/.test(v));
+            const apis = [
+                'https://world.openfoodfacts.org/api/v2/product',
+                'https://world.openproductsfacts.org/api/v2/product',
+                'https://world.openbeautyfacts.org/api/v2/product'
+            ];
+            const fields = 'product_name,product_name_es,brands,quantity,image_front_small_url,image_front_url,image_url';
+
+            let encontrado = null;
+            let codigoUsado = cod;
+
+            for (const base of apis) {
+                for (const cand of candidatos) {
+                    try {
+                        const res = await fetch(`${base}/${encodeURIComponent(cand)}.json?fields=${fields}`, { signal });
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        if (data && data.status === 1 && data.product) {
+                            const p = data.product;
+                            const nombreBase = (p.product_name_es || p.product_name || '').trim();
+                            const marca = (p.brands || '').split(',')[0].trim();
+                            const cantidad = (p.quantity || '').trim();
+                            const imagen = p.image_front_small_url || p.image_front_url || p.image_url || '';
+
+                            if (nombreBase || imagen) {
+                                let nombreFinal = nombreBase || marca || 'Producto sin nombre';
+                                if (marca && !normalizarTexto(nombreFinal).includes(normalizarTexto(marca))) {
+                                    nombreFinal = `${marca} ${nombreFinal}`;
+                                }
+                                if (cantidad && !normalizarTexto(nombreFinal).includes(normalizarTexto(cantidad))) {
+                                    nombreFinal = `${nombreFinal} ${cantidad}`;
+                                }
+                                encontrado = { nombre: nombreFinal.trim(), imagen };
+                                codigoUsado = cand;
+                                break;
+                            }
+                        }
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
+                }
+                if (encontrado) break;
+            }
+
+            if (encontrado) {
+                document.getElementById('nuevo-codigo').value = codigoUsado;
+                document.getElementById('nuevo-nombre').value = encontrado.nombre;
+
+                if (encontrado.imagen) {
+                    fotoCapturadaBase64 = encontrado.imagen;
+                    const prevImg = document.getElementById('preview-foto-img');
+                    const prevCont = document.getElementById('preview-foto-container');
+                    if (prevImg && prevCont) {
+                        prevImg.src = encontrado.imagen;
+                        prevCont.classList.remove('hidden');
+                    }
+                }
+
+                const autoImg = document.getElementById('registro-auto-img');
+                const autoNom = document.getElementById('registro-auto-nombre-preview');
+                const autoCard = document.getElementById('registro-preview-auto');
+                if (autoNom) autoNom.innerText = encontrado.nombre;
+                if (autoImg) {
+                    if (encontrado.imagen) {
+                        autoImg.src = encontrado.imagen;
+                        autoImg.classList.remove('hidden');
+                    } else {
+                        autoImg.classList.add('hidden');
+                    }
+                }
+                if (autoCard) autoCard.classList.remove('hidden');
+
+                if (modoMama) {
+                    document.getElementById('registro-campo-nombre')?.classList.add('hidden');
+                    document.getElementById('registro-campo-foto')?.classList.add('hidden');
+                }
+
+                mostrarEstadoAutoRegistro('ok', '¡Producto encontrado! Solo ingresa el precio y el stock.');
+                setTimeout(() => document.getElementById('nuevo-precio')?.focus(), 150);
+            } else {
+                mostrarEstadoAutoRegistro('warn', 'No está en el catálogo global. Escribe el nombre, precio y stock.');
+                setTimeout(() => document.getElementById('nuevo-nombre')?.focus(), 150);
+            }
+        }
+
+        function toggleModoMama() {
+            modoMama = !modoMama;
+            localStorage.setItem('bodega_modo_mama', String(modoMama));
+            aplicarModoMamaEnEdicion();
+        }
+
+        function aplicarModoMamaEnEdicion() {
+            const btn = document.getElementById('btn-toggle-modo-mama');
+            const gNombre = document.getElementById('edit-grupo-nombre');
+            const gFoto = document.getElementById('edit-grupo-foto');
+            const btnDel = document.getElementById('edit-btn-eliminar');
+            if (btn) btn.innerText = modoMama ? 'Desbloquear todo' : 'Activar Modo Mamá';
+            if (gNombre) gNombre.classList.toggle('hidden', modoMama);
+            if (gFoto) gFoto.classList.toggle('hidden', modoMama);
+            if (btnDel) btnDel.classList.toggle('hidden', modoMama);
         }
 
         function parsearNumero(val) {
@@ -1485,10 +1693,11 @@
 
             if (destinoEscaneo === 'registro') {
                 document.getElementById('nuevo-codigo').value = cod;
+                consultarProductoEnCatalogoGlobal(cod);
                 return;
             }
 
-            const match = Object.values(inventario).find(p => normalizarTexto(p.codigo) === normalizarTexto(cod));
+            const match = buscarProductoPorCodigo(cod);
             if (match) {
                 const autoCarrito = document.getElementById('check-auto-carrito')?.checked;
                 if (autoCarrito) {
@@ -1500,7 +1709,7 @@
                 mostrarToast("Código nuevo detectado", "fa-barcode", "text-emerald-700");
                 document.getElementById('nuevo-codigo').value = cod;
                 cambiarTab('registro');
-                setTimeout(() => document.getElementById('nuevo-nombre').focus(), 300);
+                consultarProductoEnCatalogoGlobal(cod);
             }
         }
 
@@ -1509,17 +1718,22 @@
             if (!rawVal) return;
             const q = normalizarTexto(rawVal);
 
-            let match = Object.values(inventario).find(p => normalizarTexto(p.codigo) === q) ||
+            let match = buscarProductoPorCodigo(rawVal) ||
                         Object.values(inventario).find(p => normalizarTexto(p.codigo).includes(q)) ||
                         Object.values(inventario).find(p => coincideBusquedaFlexible(p, rawVal));
 
             if (match) {
                 mostrarDetallesProducto(match.codigo);
             } else {
-                mostrarToast("No encontrado, listo para registrar", "fa-plus", "text-slate-600");
+                mostrarToast("No encontrado, buscando en catálogo...", "fa-magnifying-glass", "text-slate-600");
                 document.getElementById('nuevo-codigo').value = rawVal;
                 cambiarTab('registro');
-                setTimeout(() => document.getElementById('nuevo-nombre').focus(), 300);
+                if (/^\d{6,14}$/.test(rawVal)) {
+                    consultarProductoEnCatalogoGlobal(rawVal);
+                } else {
+                    resetearEstadoAutoRegistro();
+                    setTimeout(() => document.getElementById('nuevo-nombre').focus(), 300);
+                }
             }
         }
 
@@ -2376,6 +2590,7 @@
             }
 
             document.getElementById('modal-edicion').classList.remove('hidden');
+            aplicarModoMamaEnEdicion();
         }
 
         function cerrarModalEdicion() {
@@ -2469,6 +2684,7 @@
             document.getElementById('nuevo-costo').value = '';
             document.getElementById('nuevo-stock').value = '';
             quitarFotoCapturada();
+            resetearEstadoAutoRegistro();
 
             mostrarToast("Registrado en Sheets", "fa-circle-check", "text-emerald-600");
             mostrarDetallesProducto(codigo);
