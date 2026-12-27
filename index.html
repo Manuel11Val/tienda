@@ -982,6 +982,19 @@
             return String(txt || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
 
+        function escaparHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escaparJsAttr(str) {
+            return escaparHtml(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+        }
+
         function variantesCodigo(cod) {
             const limpio = String(cod || '').trim();
             if (!limpio) return [];
@@ -1028,7 +1041,7 @@
                 warn: 'fa-solid fa-circle-info'
             };
             box.className = `rounded-2xl p-2.5 text-xs font-bold flex items-center gap-2 border ${estilos[tipo] || estilos.warn}`;
-            box.innerHTML = `<i class="${iconos[tipo] || iconos.warn}"></i><span>${mensaje}</span>`;
+            box.innerHTML = `<i class="${iconos[tipo] || iconos.warn}"></i><span>${escaparHtml(mensaje)}</span>`;
             box.classList.remove('hidden');
         }
 
@@ -1053,11 +1066,22 @@
                 return;
             }
 
+            const yaExiste = buscarProductoPorCodigo(cod);
+            if (yaExiste) {
+                mostrarEstadoAutoRegistro('warn', `Este código ya existe (${yaExiste.nombre}). Abriendo para editar precio y stock.`);
+                mostrarToast("Producto ya registrado", "fa-circle-info", "text-amber-600");
+                mostrarDetallesProducto(yaExiste.codigo);
+                abrirModalEdicion(yaExiste.codigo);
+                return;
+            }
+
             if (lookupAbortController) lookupAbortController.abort();
             lookupAbortController = new AbortController();
             const signal = lookupAbortController.signal;
 
-            mostrarEstadoAutoRegistro('loading', `Buscando ${cod} en catálogo de productos...`);
+            quitarFotoCapturada();
+            const inputNom = document.getElementById('nuevo-nombre');
+            if (inputNom) inputNom.value = '';
             resetearEstadoAutoRegistro();
             mostrarEstadoAutoRegistro('loading', `Buscando ${cod} en catálogo de productos...`);
 
@@ -1150,6 +1174,7 @@
             modoMama = !modoMama;
             localStorage.setItem('bodega_modo_mama', String(modoMama));
             aplicarModoMamaEnEdicion();
+            renderizarInventario();
         }
 
         function aplicarModoMamaEnEdicion() {
@@ -1379,7 +1404,13 @@
         }
 
         async function cargarInventarioDesdeSheets(manual = false) {
-            procesarColaSync();
+            await procesarColaSync();
+            if (colaSync.length > 0) {
+                if (manual) mostrarToast("Hay cambios pendientes por subir; esperando conexión", "fa-clock", "text-amber-600");
+                actualizarBadge();
+                renderizarInventario();
+                return;
+            }
             const dot = document.getElementById('status-dot');
             const refreshIcon = document.getElementById('sync-refresh-icon');
             const progressBar = document.getElementById('sync-progress-bar');
@@ -1762,9 +1793,9 @@
             }
 
             panel.innerHTML = encontrados.map(p => `
-                <button type="button" onclick="seleccionarResultadoBusqueda('${String(p.codigo).replace(/'/g, "\\'")}')" class="w-full flex items-center gap-3 text-left px-3.5 py-3 border-b border-slate-200/60 last:border-b-0 hover:bg-emerald-50/70 active:bg-emerald-100/70 transition-colors cursor-pointer">
-                    ${p.foto ? `<img src="${p.foto}" class="w-11 h-11 rounded-xl object-cover bg-slate-100 shrink-0" onerror="this.style.display='none'">` : `<span class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i class="fa-solid fa-box"></i></span>`}
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-800 truncate">${p.nombre}</span><span class="block text-[11px] text-slate-500 font-mono truncate">${p.codigo}</span></span>
+                <button type="button" onclick="seleccionarResultadoBusqueda('${escaparJsAttr(p.codigo)}')" class="w-full flex items-center gap-3 text-left px-3.5 py-3 border-b border-slate-200/60 last:border-b-0 hover:bg-emerald-50/70 active:bg-emerald-100/70 transition-colors cursor-pointer">
+                    ${p.foto ? `<img src="${escaparHtml(p.foto)}" class="w-11 h-11 rounded-xl object-cover bg-slate-100 shrink-0" onerror="this.style.display='none'">` : `<span class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i class="fa-solid fa-box"></i></span>`}
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-800 truncate">${escaparHtml(p.nombre)}</span><span class="block text-[11px] text-slate-500 font-mono truncate">${escaparHtml(p.codigo)}</span></span>
                     <span class="text-base font-black text-emerald-700 whitespace-nowrap">S/ ${Number(p.precio || 0).toFixed(2)}</span>
                 </button>`).join('');
             panel.classList.remove('hidden');
@@ -2028,7 +2059,13 @@
             const total = carrito.reduce((acc, p) => acc + (p.cantidad * p.precio), 0);
             const costoTotal = carrito.reduce((acc, p) => acc + (p.cantidad * (p.precioCosto || 0)), 0);
             const ganancia = total - costoTotal;
-            const pagaCon = parseFloat(document.getElementById('input-pago-con')?.value || total);
+            const rawPago = document.getElementById('input-pago-con')?.value?.trim();
+            const pagaCon = rawPago ? parseFloat(rawPago) : total;
+            if (metodoPagoActual === 'Efectivo' && rawPago && (isNaN(pagaCon) || pagaCon < total)) {
+                mostrarToast(`Monto insuficiente (falta S/ ${Math.max(0, total - (pagaCon || 0)).toFixed(2)})`, "fa-triangle-exclamation", "text-rose-600");
+                document.getElementById('input-pago-con')?.focus();
+                return;
+            }
             const vuelto = Math.max(0, pagaCon - total);
 
             const ahora = new Date();
@@ -2138,8 +2175,8 @@
             let itemsHtml = (venta.items || []).map(it => `
                 <div class="flex justify-between items-center py-1.5 border-b border-slate-200/70 last:border-b-0" style="padding-top: 5px; padding-bottom: 5px;">
                     <div class="min-w-0 pr-3">
-                        <div class="font-bold text-slate-800 text-[12px] truncate" style="line-height: 1.6; letter-spacing: 0px; padding-top: 2px;">${it.nombre}</div>
-                        <div class="text-[10px] text-slate-500 font-semibold" style="line-height: 1.4;">${it.cantidad}x S/ ${Number(it.precio || 0).toFixed(2)}</div>
+                        <div class="font-bold text-slate-800 text-[12px] truncate" style="line-height: 1.6; letter-spacing: 0px; padding-top: 2px;">${escaparHtml(it.nombre)}</div>
+                        <div class="text-[10px] text-slate-500 font-semibold" style="line-height: 1.4;">${Number(it.cantidad || 1)}x S/ ${Number(it.precio || 0).toFixed(2)}</div>
                     </div>
                     <div class="font-extrabold text-slate-900 text-xs shrink-0" style="line-height: 1.6; letter-spacing: 0px;">S/ ${(Number(it.precio || 0) * Number(it.cantidad || 1)).toFixed(2)}</div>
                 </div>
@@ -2637,11 +2674,19 @@
 
         async function guardarNuevoProducto(e) {
             e.preventDefault();
+            const codigo = document.getElementById('nuevo-codigo').value.trim();
+            const existente = buscarProductoPorCodigo(codigo);
+            if (existente) {
+                mostrarToast("Este producto ya existe — edita su precio o stock", "fa-circle-info", "text-amber-600");
+                mostrarDetallesProducto(existente.codigo);
+                abrirModalEdicion(existente.codigo);
+                return;
+            }
+
             const btn = document.getElementById('btn-guardar-nuevo');
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
 
-            const codigo = document.getElementById('nuevo-codigo').value.trim();
             const categoria = document.getElementById('nuevo-categoria').value;
             const nombre = document.getElementById('nuevo-nombre').value.trim();
             const precio = parseFloat(document.getElementById('nuevo-precio').value);
@@ -2708,6 +2753,9 @@
                 return;
             }
 
+            const rowsM = [];
+            const rowsD = [];
+
             keys.forEach(cod => {
                 const item = inventario[cod];
                 const coincideTexto = coincideBusquedaFlexible(item, textoFiltro);
@@ -2715,65 +2763,73 @@
 
                 if (coincideTexto && coincideCat) {
                     const badgeClass = item.stock <= item.stockMin ? 'bg-rose-500/15 text-rose-600 font-black' : 'bg-slate-100 text-slate-700 font-bold';
+                    const codAttr = escaparJsAttr(cod);
+                    const codHtml = escaparHtml(cod);
+                    const nomHtml = escaparHtml(item.nombre);
+                    const catHtml = escaparHtml(item.categoria);
+                    const fotoHtml = item.foto ? escaparHtml(item.foto) : '';
 
-                    listaM.innerHTML += `
+                    rowsM.push(`
                         <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 active:scale-[0.99] transition-transform">
-                            ${item.foto ? `<img src="${item.foto}" class="w-12 h-12 rounded-xl object-cover border border-white/80 shadow-sm" onerror="this.style.display='none'">` : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300 text-sm"><i class="fa-solid fa-box"></i></div>'}
+                            ${fotoHtml ? `<img src="${fotoHtml}" class="w-12 h-12 rounded-xl object-cover border border-white/80 shadow-sm" onerror="this.style.display='none'">` : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300 text-sm"><i class="fa-solid fa-box"></i></div>'}
                             
-                            <div class="flex-1 min-w-0 cursor-pointer" onclick="mostrarDetallesProducto('${cod}'); cambiarTab('verificar')">
-                                <h4 class="font-black text-slate-900 text-sm truncate">${item.nombre}</h4>
+                            <div class="flex-1 min-w-0 cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">
+                                <h4 class="font-black text-slate-900 text-sm truncate">${nomHtml}</h4>
                                 <div class="flex items-center gap-2 mt-0.5">
-                                    <span class="text-[10px] font-mono text-slate-400 font-bold">${cod}</span>
-                                    <span class="text-xs font-black text-emerald-700">S/ ${item.precio.toFixed(2)}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 font-bold">${codHtml}</span>
+                                    <span class="text-xs font-black text-emerald-700">S/ ${Number(item.precio || 0).toFixed(2)}</span>
                                 </div>
                             </div>
 
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs px-2.5 py-1 rounded-xl ${badgeClass}">${item.stock} un.</span>
                                 
-                                <button onclick="abrirModalEdicion('${cod}')" class="w-8 h-8 rounded-xl bg-white/80 active:scale-90 border border-white flex items-center justify-center text-slate-600 shadow-sm cursor-pointer">
+                                <button onclick="abrirModalEdicion('${codAttr}')" class="w-8 h-8 rounded-xl bg-white/80 active:scale-90 border border-white flex items-center justify-center text-slate-600 shadow-sm cursor-pointer">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
 
-                                <button onclick="pedirConfirmacionEliminar('${cod}')" class="w-8 h-8 rounded-xl bg-red-50 active:scale-90 border border-red-100 flex items-center justify-center text-red-500 shadow-sm cursor-pointer">
+                                ${modoMama ? '' : `<button onclick="pedirConfirmacionEliminar('${codAttr}')" class="w-8 h-8 rounded-xl bg-red-50 active:scale-90 border border-red-100 flex items-center justify-center text-red-500 shadow-sm cursor-pointer">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
+                                </button>`}
                             </div>
                         </div>
-                    `;
+                    `);
 
-                    listaD.innerHTML += `
+                    rowsD.push(`
                         <tr class="hover:bg-emerald-50/40 transition-colors">
                             <td class="p-4">
-                                ${item.foto ? `<img src="${item.foto}" class="w-10 h-10 rounded-xl object-cover border border-white shadow-sm" onerror="this.style.display='none'">` : '<div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-box text-xs"></i></div>'}
+                                ${fotoHtml ? `<img src="${fotoHtml}" class="w-10 h-10 rounded-xl object-cover border border-white shadow-sm" onerror="this.style.display='none'">` : '<div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-box text-xs"></i></div>'}
                             </td>
-                            <td class="p-4 font-mono font-bold text-xs text-slate-500">${cod}</td>
+                            <td class="p-4 font-mono font-bold text-xs text-slate-500">${codHtml}</td>
                             <td class="p-4 font-bold text-xs text-emerald-800">
-                                <span class="bg-emerald-50 border border-emerald-200/50 px-2.5 py-1 rounded-lg">${item.categoria}</span>
+                                <span class="bg-emerald-50 border border-emerald-200/50 px-2.5 py-1 rounded-lg">${catHtml}</span>
                             </td>
-                            <td class="p-4 font-black text-slate-900 hover:text-emerald-700 cursor-pointer" onclick="mostrarDetallesProducto('${cod}'); cambiarTab('verificar')">${item.nombre}</td>
-                            <td class="p-4 font-bold text-slate-500">S/ ${(item.precioCosto || 0).toFixed(2)}</td>
-                            <td class="p-4 font-black text-emerald-700">S/ ${item.precio.toFixed(2)}</td>
+                            <td class="p-4 font-black text-slate-900 hover:text-emerald-700 cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">${nomHtml}</td>
+                            <td class="p-4 font-bold text-slate-500">S/ ${Number(item.precioCosto || 0).toFixed(2)}</td>
+                            <td class="p-4 font-black text-emerald-700">S/ ${Number(item.precio || 0).toFixed(2)}</td>
                             <td class="p-4">
                                 <span class="text-xs px-3 py-1 rounded-xl ${badgeClass}">${item.stock} un.</span>
                             </td>
                             <td class="p-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button onclick="mostrarDetallesProducto('${cod}'); cambiarTab('verificar')" title="Ver en POS" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
+                                    <button onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')" title="Ver en POS" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
                                         <i class="fa-solid fa-barcode text-xs"></i>
                                     </button>
-                                    <button onclick="abrirModalEdicion('${cod}')" title="Editar" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
+                                    <button onclick="abrirModalEdicion('${codAttr}')" title="Editar" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
                                         <i class="fa-solid fa-pen text-xs"></i>
                                     </button>
-                                    <button onclick="pedirConfirmacionEliminar('${cod}')" title="Eliminar" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center text-red-600 shadow-sm cursor-pointer">
+                                    ${modoMama ? '' : `<button onclick="pedirConfirmacionEliminar('${codAttr}')" title="Eliminar" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center text-red-600 shadow-sm cursor-pointer">
                                         <i class="fa-solid fa-trash-can text-xs"></i>
-                                    </button>
+                                    </button>`}
                                 </div>
                             </td>
                         </tr>
-                    `;
+                    `);
                 }
             });
+
+            listaM.innerHTML = rowsM.join('');
+            listaD.innerHTML = rowsD.join('');
         }
 
         (function inicializarPullToRefresh() {
