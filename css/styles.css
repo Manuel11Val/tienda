@@ -1,75 +1,272 @@
-﻿body {
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-    overscroll-behavior-y: contain;
-    color: #20231f;
-    background:
-        radial-gradient(ellipse at 5% 0%, rgba(226, 235, 220, 0.8), transparent 35%),
-        radial-gradient(ellipse at 95% 15%, rgba(226, 229, 238, 0.75), transparent 34%),
-        linear-gradient(145deg, #f8f8f5 0%, #f0f1ed 48%, #e9ece8 100%);
-    letter-spacing: -0.012em;
+﻿/* ==========================================================================
+   Bodega & Ropa — Sistema de Diseño Limpio y Táctil (POS & Inventario)
+   Tokens semánticos, superficies claras, accesibilidad WCAG AA y targets ≥44px
+   ========================================================================== */
+
+:root {
+    /* Paleta de marca: Verde bosque / salvia sobre piedra cálida */
+    --brand-950: #13291e;
+    --brand-900: #1b3a2b;
+    --brand-800: #234d38;
+    --brand-700: #2d6247;
+    --brand-600: #397a59;
+    --brand-200: #c3dfd0;
+    --brand-100: #e6f2eb;
+    --brand-50: #f3f9f5;
+
+    /* Neutros cálidos con tinte orgánico (sin blanco puro ni gris frío plano) */
+    --surface-canvas: #f4f5f0;
+    --surface-subtle: #ebede6;
+    --surface-card: #fcfcfa;
+    --surface-elevated: #ffffff;
+    --border-subtle: #dfe3d9;
+    --border-strong: #c8cec0;
+
+    /* Texto con contraste >= 4.5:1 sobre fondos claros */
+    --ink-primary: #1a201c;
+    --ink-secondary: #434d46;
+    --ink-muted: #5a655d;
+
+    /* Semánticos */
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --danger-ink: #b91c1c;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --warn-ink: #92400e;
+    --yape-bg: #f5f3ff;
+    --yape-ink: #6d28d9;
+    --card-bg: #eff6ff;
+    --card-ink: #1d4ed8;
+
+    /* Elevación funcional (3 niveles) */
+    --shadow-xs: 0 1px 2px rgba(24, 34, 27, 0.05);
+    --shadow-card: 0 2px 8px rgba(24, 34, 27, 0.045), 0 1px 2px rgba(24, 34, 27, 0.04);
+    --shadow-dock: 0 10px 30px rgba(20, 32, 24, 0.14), 0 2px 6px rgba(20, 32, 24, 0.06);
+    --shadow-modal: 0 20px 50px rgba(17, 26, 20, 0.22);
+
+    /* Curvas de movimiento natural (ease-out-quart) */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Tipografía */
+    --font-display: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
+html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-body);
+    overscroll-behavior-y: contain;
+    color: var(--ink-primary);
+    background-color: var(--surface-canvas);
+    background-image: radial-gradient(circle at 12% 0%, rgba(45, 98, 71, 0.055), transparent 42%);
+    line-height: 1.45;
+}
+
+h1, h2, h3, h4, h5, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Safe areas para PWA iOS / Android */
 .safe-header-top {
-    padding-top: max(calc(env(safe-area-inset-top, 0px) + 10px), 1.75rem);
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 10px), 0.75rem);
 }
 
 @media (display-mode: standalone) {
     .safe-header-top {
-        padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 2.85rem);
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 2.5rem);
     }
 }
 
 .safe-toast-top {
-    top: max(calc(env(safe-area-inset-top, 0px) + 12px), 1.5rem);
+    top: max(calc(env(safe-area-inset-top, 0px) + 12px), 1rem);
 }
 
 .safe-ptr-top {
-    top: max(calc(env(safe-area-inset-top, 0px) + 4.75rem), 5.25rem);
+    top: max(calc(env(safe-area-inset-top, 0px) + 4.5rem), 4.75rem);
 }
 
 .safe-modal-top {
-    padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 2rem);
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 1.5rem);
 }
 
 .safe-bottom-dock {
-    bottom: max(calc(env(safe-area-inset-bottom, 0px) + 0.45rem), 0.65rem);
+    bottom: max(calc(env(safe-area-inset-bottom, 0px) + 0.5rem), 0.75rem);
 }
 
+/* Superficies limpias y táctiles (clases conservadas para compatibilidad) */
 .glass-nav {
-    background: rgba(250, 250, 247, 0.82);
-    backdrop-filter: blur(34px) saturate(170%);
-    -webkit-backdrop-filter: blur(34px) saturate(170%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.88);
-    box-shadow: 0 8px 28px rgba(35, 42, 35, 0.045);
+    background: rgba(252, 252, 250, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 14px rgba(24, 34, 27, 0.035);
 }
 
 .glass-card {
-    background: rgba(255, 255, 253, 0.80);
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 0 8px 28px rgba(31, 39, 31, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
 }
 
 .glass-card:focus-within {
-    box-shadow: 0 0 0 3px rgba(66, 107, 85, 0.12), 0 12px 30px rgba(31, 39, 31, 0.06);
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px rgba(45, 98, 71, 0.14), var(--shadow-card);
 }
 
-.glass-dock, .glass-modal {
-    background: rgba(250, 250, 247, 0.92);
-    backdrop-filter: blur(36px) saturate(220%);
-    -webkit-backdrop-filter: blur(36px) saturate(220%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 18px 50px rgba(30, 37, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+.glass-dock {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-dock);
 }
 
+.glass-modal {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-modal);
+}
+
+/* Superficie secundaria suave para bloques agrupados */
+.surface-muted {
+    background: var(--surface-canvas);
+    border: 1px solid var(--border-subtle);
+}
+
+/* Botones táctiles con jerarquía clara */
+.btn-primary {
+    background-color: var(--brand-800);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: background-color 0.16s var(--ease-out), transform 0.14s var(--ease-out), box-shadow 0.16s var(--ease-out);
+    box-shadow: 0 2px 6px rgba(27, 58, 43, 0.22);
+}
+
+.btn-primary:hover {
+    background-color: var(--brand-900);
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.14s var(--ease-out);
+}
+
+.btn-secondary:hover {
+    background-color: var(--surface-canvas);
+    border-color: var(--brand-600);
+}
+
+.btn-secondary:active {
+    transform: scale(0.98);
+}
+
+.btn-danger-soft {
+    background-color: var(--danger-bg);
+    color: var(--danger-ink);
+    border: 1px solid var(--danger-border);
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: background-color 0.16s var(--ease-out), transform 0.14s var(--ease-out);
+}
+
+.btn-danger-soft:hover {
+    background-color: #fee2e2;
+}
+
+.btn-danger-soft:active {
+    transform: scale(0.98);
+}
+
+/* Campos de formulario legibles (16px en móvil evita auto-zoom en iOS) */
+.field-input {
+    background-color: var(--surface-elevated);
+    border: 1.5px solid var(--border-strong);
+    color: var(--ink-primary);
+    transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+
+.field-input::placeholder {
+    color: #7c877f;
+}
+
+.field-input:focus {
+    outline: none;
+    border-color: var(--brand-700) !important;
+    box-shadow: 0 0 0 3px rgba(45, 98, 71, 0.16) !important;
+}
+
+input, select, textarea {
+    accent-color: var(--brand-700);
+}
+
+/* Indicador de foco accesible para navegación por teclado */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--brand-700);
+    outline-offset: 2px;
+}
+
+button, [role="button"], label {
+    user-select: none;
+}
+
+/* Animación de entrada de tabs y modales */
+@keyframes panelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-panel-in {
+    animation: panelEnter 0.22s var(--ease-out) both;
+}
+
+/* Escáner */
 @keyframes scanLaser {
-    0% { top: 6%; opacity: 0.3; }
-    50% { top: 88%; opacity: 1; }
-    100% { top: 6%; opacity: 0.3; }
+    0% { top: 8%; opacity: 0.35; }
+    50% { top: 86%; opacity: 1; }
+    100% { top: 8%; opacity: 0.35; }
 }
 
 .scan-laser-line {
@@ -78,15 +275,32 @@
 
 #scanner-view video {
     object-fit: cover !important;
-    border-radius: 1.75rem;
+    border-radius: 1.5rem;
     width: 100% !important;
     height: 100% !important;
 }
 
-input, select, textarea { accent-color: #426b55; }
-input:focus, select:focus, textarea:focus {
-    border-color: rgba(66, 107, 85, 0.4) !important;
-    box-shadow: 0 0 0 3px rgba(66, 107, 85, 0.10) !important;
+/* Scrollbar discreto */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
 }
 
-::-webkit-scrollbar { display: none; }
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(90, 101, 93, 0.25);
+    border-radius: 9999px;
+}
+
+/* Respeto estricto a prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

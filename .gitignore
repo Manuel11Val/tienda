@@ -1,0 +1,5 @@
+# Agent skills & local design tooling
+.agent/
+.agents/
+skills-lock.json
+.better-web-ui.md

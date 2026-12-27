@@ -42,16 +42,16 @@ function alEscribirBusqueda(val) {
     const encontrados = Object.values(inventario).filter(p => coincideBusquedaFlexible(p, val)).slice(0, 6);
 
     if (!encontrados.length) {
-        panel.innerHTML = `<div class="px-4 py-3 text-sm text-slate-500">No hay coincidencias. Pulsa <b>Buscar</b> para registrarlo.</div>`;
+        panel.innerHTML = `<div class="px-4 py-3.5 text-sm text-[#434d46] font-semibold">No hay coincidencias. Pulsa <b class="text-[#1a201c]">Buscar</b> para registrarlo.</div>`;
         panel.classList.remove('hidden');
         return;
     }
 
     panel.innerHTML = encontrados.map(p => `
-        <button type="button" onclick="seleccionarResultadoBusqueda('${escaparJsAttr(p.codigo)}')" class="w-full flex items-center gap-3 text-left px-3.5 py-3 border-b border-slate-200/60 last:border-b-0 hover:bg-emerald-50/70 active:bg-emerald-100/70 transition-colors cursor-pointer">
-            ${p.foto ? `<img src="${escaparHtml(p.foto)}" class="w-11 h-11 rounded-xl object-cover bg-slate-100 shrink-0" onerror="this.style.display='none'">` : `<span class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i class="fa-solid fa-box"></i></span>`}
-            <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-800 truncate">${escaparHtml(p.nombre)}</span><span class="block text-[11px] text-slate-500 font-mono truncate">${escaparHtml(p.codigo)}</span></span>
-            <span class="text-base font-black text-emerald-700 whitespace-nowrap">S/ ${Number(p.precio || 0).toFixed(2)}</span>
+        <button type="button" role="option" onclick="seleccionarResultadoBusqueda('${escaparJsAttr(p.codigo)}')" class="w-full min-h-[56px] flex items-center gap-3 text-left px-3.5 py-2.5 border-b border-[#ebede6] last:border-b-0 hover:bg-[#f3f9f5] active:bg-[#e6f2eb] transition-colors cursor-pointer">
+            ${p.foto ? `<img src="${escaparHtml(p.foto)}" alt="" class="w-11 h-11 rounded-xl object-cover bg-[#ebede6] border border-[#dfe3d9] shrink-0" onerror="this.style.display='none'">` : `<span class="w-11 h-11 rounded-xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center text-[#5a655d] shrink-0"><i class="fa-solid fa-box" aria-hidden="true"></i></span>`}
+            <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-[#1a201c] truncate">${escaparHtml(p.nombre)}</span><span class="block text-xs text-[#5a655d] font-mono truncate">${escaparHtml(p.codigo)}</span></span>
+            <span class="text-base font-bold text-[#1b3a2b] tabular-nums font-display whitespace-nowrap">S/ ${Number(p.precio || 0).toFixed(2)}</span>
         </button>`).join('');
     panel.classList.remove('hidden');
 }
@@ -203,10 +203,12 @@ function renderizarModalCarrito() {
 
     if (carrito.length === 0) {
         contenedor.innerHTML = `
-            <div class="text-center py-8 text-slate-400">
-                <i class="fa-solid fa-cart-arrow-down text-3xl mb-2 block opacity-40"></i>
-                <p class="text-xs font-bold">La cesta está vacía</p>
-                <p class="text-[10px]">Escanea o añade artículos para comenzar.</p>
+            <div class="text-center py-8 px-4 text-[#5a655d]">
+                <div class="w-12 h-12 rounded-2xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center mx-auto mb-2.5 text-[#5a655d] text-xl">
+                    <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+                </div>
+                <p class="text-sm font-bold text-[#1a201c]">La cesta está vacía</p>
+                <p class="text-xs text-[#5a655d] mt-1">Escanea o añade productos para comenzar a cobrar.</p>
             </div>`;
         grandTotalEl.innerText = "S/ 0.00";
         return;
@@ -218,21 +220,22 @@ function renderizarModalCarrito() {
     carrito.forEach((item, index) => {
         const subtotal = item.precio * item.cantidad;
         total += subtotal;
+        const nomSeguro = escaparHtml(item.nombre);
 
         html += `
-            <div class="glass-card p-2.5 rounded-2xl flex items-center justify-between gap-2 border border-white">
+            <div class="bg-white p-3 rounded-2xl flex items-center justify-between gap-2.5 border border-[#dfe3d9]">
                 <div class="flex-1 min-w-0">
-                    <h5 class="text-xs font-black text-slate-900 truncate">${item.nombre}</h5>
-                    <span class="text-[10px] text-emerald-800 font-black">S/ ${item.precio.toFixed(2)} c/u</span>
+                    <h5 class="text-sm font-bold text-[#1a201c] truncate">${nomSeguro}</h5>
+                    <span class="text-xs text-[#234d38] font-bold tabular-nums">S/ ${item.precio.toFixed(2)} c/u</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="modificarCantidadCarrito(${index}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center cursor-pointer active:scale-90">-</button>
-                    <span class="text-xs font-black w-5 text-center text-slate-900">${item.cantidad}</span>
-                    <button onclick="modificarCantidadCarrito(${index}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center cursor-pointer active:scale-90">+</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="modificarCantidadCarrito(${index}, -1)" aria-label="Quitar uno de ${nomSeguro}" class="w-9 h-9 rounded-xl bg-[#f4f5f0] hover:bg-[#ebede6] border border-[#c8cec0] text-[#1a201c] font-bold text-base flex items-center justify-center cursor-pointer active:scale-90">-</button>
+                    <span class="text-sm font-bold w-6 text-center text-[#1a201c] tabular-nums">${item.cantidad}</span>
+                    <button type="button" onclick="modificarCantidadCarrito(${index}, 1)" aria-label="Sumar uno de ${nomSeguro}" class="w-9 h-9 rounded-xl bg-[#f4f5f0] hover:bg-[#ebede6] border border-[#c8cec0] text-[#1a201c] font-bold text-base flex items-center justify-center cursor-pointer active:scale-90">+</button>
                 </div>
-                <span class="text-xs font-black text-slate-900 w-16 text-right">S/ ${subtotal.toFixed(2)}</span>
-                <button onclick="eliminarItemCarrito(${index})" class="text-rose-500 hover:text-rose-700 w-6 h-6 flex items-center justify-center text-xs active:scale-90 cursor-pointer">
-                    <i class="fa-solid fa-trash-can"></i>
+                <span class="text-sm font-bold text-[#1a201c] w-16 text-right tabular-nums shrink-0">S/ ${subtotal.toFixed(2)}</span>
+                <button type="button" onclick="eliminarItemCarrito(${index})" aria-label="Eliminar ${nomSeguro} de la cesta" class="w-9 h-9 rounded-xl text-[#b91c1c] hover:bg-[#fef2f2] flex items-center justify-center text-sm active:scale-90 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 </button>
             </div>
         `;
@@ -267,10 +270,10 @@ function vaciarCarrito() {
 function seleccionarMetodoPago(metodo) {
     metodoPagoActual = metodo;
     document.querySelectorAll('.metodo-pago-btn').forEach(btn => {
-        btn.className = 'metodo-pago-btn py-2 px-1 rounded-xl text-xs font-black bg-white/80 text-slate-700 border border-slate-200';
+        btn.className = 'metodo-pago-btn min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold bg-white text-[#434d46] border border-[#c8cec0] cursor-pointer transition-all';
     });
     const sel = document.getElementById(`metodo-${metodo}`);
-    if (sel) sel.className = 'metodo-pago-btn py-2 px-1 rounded-xl text-xs font-black bg-emerald-800 text-white shadow-xs';
+    if (sel) sel.className = 'metodo-pago-btn min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold bg-[#234d38] text-white shadow-xs cursor-pointer transition-all';
 
     const seccionVuelto = document.getElementById('seccion-vuelto');
     if (metodo === 'Efectivo') seccionVuelto.classList.remove('hidden');
@@ -287,13 +290,13 @@ function calcularVuelto() {
     if (pagaCon >= total && total > 0) {
         const vuelto = pagaCon - total;
         display.innerText = `S/ ${vuelto.toFixed(2)}`;
-        display.className = "text-base font-black text-emerald-700";
+        display.className = "text-xl font-bold text-[#1b3a2b] tabular-nums font-display";
     } else if (pagaCon > 0 && pagaCon < total) {
         display.innerText = `Falta S/ ${(total - pagaCon).toFixed(2)}`;
-        display.className = "text-xs font-bold text-rose-600";
+        display.className = "text-sm font-bold text-[#b91c1c] tabular-nums";
     } else {
         display.innerText = "S/ 0.00";
-        display.className = "text-base font-black text-slate-400";
+        display.className = "text-xl font-bold text-[#5a655d] tabular-nums font-display";
     }
 }
 
@@ -632,43 +635,50 @@ function renderizarCajaYHistorial() {
 
     if (ventasHoy.length === 0) {
         lista.innerHTML = `
-            <div class="text-center py-8 text-slate-400">
-                <i class="fa-solid fa-receipt text-2xl mb-1 block opacity-40"></i>
-                <p class="text-xs font-bold">No hay ventas registradas hoy</p>
+            <div class="text-center py-8 px-4 text-[#5a655d]">
+                <div class="w-12 h-12 rounded-2xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center mx-auto mb-2.5 text-[#5a655d] text-xl">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                </div>
+                <p class="text-sm font-bold text-[#1a201c]">Aún no hay ventas hoy</p>
+                <p class="text-xs text-[#5a655d] mt-1">Cuando cobres desde la pestaña Venta, aparecerán aquí.</p>
             </div>`;
         return;
     }
 
     lista.innerHTML = ventasHoy.map(v => {
         const esAnulada = v.estado === 'ANULADA';
-        const detalleTexto = (v.items || []).map(it => `${it.nombre} x${it.cantidad}`).join(', ') || v.detalle || 'Venta';
+        const detalleTexto = escaparHtml((v.items || []).map(it => `${it.nombre} x${it.cantidad}`).join(', ') || v.detalle || 'Venta');
+        const idAttr = escaparJsAttr(v.id);
+        const idHtml = escaparHtml(v.id);
+        const horaHtml = escaparHtml(v.hora);
+        const metodoHtml = escaparHtml(v.metodoPago);
 
         return `
-        <div class="glass-card p-3 rounded-2xl flex items-center justify-between gap-3 border transition-all ${esAnulada ? 'border-rose-200/80 bg-rose-50/40 opacity-70' : 'border-white hover:bg-emerald-50/30'}">
+        <div class="bg-white p-3.5 rounded-2xl flex items-center justify-between gap-3 border transition-colors ${esAnulada ? 'border-[#fecaca] bg-[#fef2f2]/60 opacity-80' : 'border-[#dfe3d9] hover:border-[#c3dfd0] hover:bg-[#f3f9f5]/40'}">
             <!-- Área clickeable para abrir el detalle y voucher de la venta -->
-            <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="verDetalleVentaHistorial('${v.id}')" title="Toca para ver o reenviar comprobante">
-                <span class="w-8 h-8 rounded-xl ${esAnulada ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-800'} flex items-center justify-center text-xs font-black shrink-0">
-                    <i class="fa-solid ${esAnulada ? 'fa-ban' : 'fa-receipt'}"></i>
+            <button type="button" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer" onclick="verDetalleVentaHistorial('${idAttr}')" title="Ver o reenviar comprobante">
+                <span class="w-10 h-10 rounded-xl ${esAnulada ? 'bg-[#fee2e2] text-[#b91c1c]' : 'bg-[#e6f2eb] text-[#1b3a2b]'} flex items-center justify-center text-sm shrink-0">
+                    <i class="fa-solid ${esAnulada ? 'fa-ban' : 'fa-receipt'}" aria-hidden="true"></i>
                 </span>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h5 class="text-xs font-black ${esAnulada ? 'line-through text-slate-500' : 'text-slate-900'} truncate">Venta #${v.id} (${v.hora})</h5>
-                        ${esAnulada ? '<span class="text-[8px] font-black uppercase text-rose-700 bg-rose-100 px-1.5 py-0.2 rounded">Anulada</span>' : '<span class="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Ver ticket</span>'}
-                    </div>
-                    <p class="text-[10px] text-slate-500 truncate font-medium mt-0.5">
+                <span class="min-w-0 block">
+                    <span class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-bold ${esAnulada ? 'line-through text-[#5a655d]' : 'text-[#1a201c]'} truncate">Venta #${idHtml} (${horaHtml})</span>
+                        ${esAnulada ? '<span class="text-[11px] font-bold text-[#b91c1c] bg-[#fee2e2] px-2 py-0.5 rounded-md">Anulada</span>' : '<span class="text-[11px] font-bold text-[#1b3a2b] bg-[#e6f2eb] px-2 py-0.5 rounded-md">Ver ticket</span>'}
+                    </span>
+                    <span class="block text-xs text-[#5a655d] truncate font-medium mt-0.5">
                         ${detalleTexto}
-                    </p>
-                </div>
-            </div>
+                    </span>
+                </span>
+            </button>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="text-right cursor-pointer" onclick="verDetalleVentaHistorial('${v.id}')">
-                    <span class="text-sm font-black ${esAnulada ? 'line-through text-slate-400' : 'text-emerald-800'} block">S/ ${Number(v.total).toFixed(2)}</span>
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">${v.metodoPago}</span>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="text-right cursor-pointer" onclick="verDetalleVentaHistorial('${idAttr}')">
+                    <span class="text-base font-bold tabular-nums font-display ${esAnulada ? 'line-through text-[#5a655d]' : 'text-[#1b3a2b]'} block">S/ ${Number(v.total).toFixed(2)}</span>
+                    <span class="text-[11px] font-bold text-[#434d46] bg-[#f4f5f0] border border-[#dfe3d9] px-2 py-0.5 rounded-md">${metodoHtml}</span>
                 </div>
                 ${!esAnulada ? `
-                <button onclick="event.stopPropagation(); abrirModalAnularVenta('${v.id}')" title="Anular venta y reponer stock" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center text-xs cursor-pointer active:scale-90 transition-transform">
-                    <i class="fa-solid fa-rotate-left"></i>
+                <button type="button" onclick="event.stopPropagation(); abrirModalAnularVenta('${idAttr}')" aria-label="Anular venta ${idHtml}" title="Anular venta y reponer stock" class="w-10 h-10 rounded-xl btn-danger-soft flex items-center justify-center text-sm cursor-pointer">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                 </button>` : ''}
             </div>
         </div>

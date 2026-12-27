@@ -2,17 +2,22 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Bodega & Ropa - POS & Inventario</title>
 
     <!-- Meta Tags para iOS Web App nativa -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Mi Tienda">
-    <meta name="theme-color" content="#f8fafc">
+    <meta name="theme-color" content="#f4f5f0">
 
     <link id="ios-touch-icon" rel="apple-touch-icon" href="">
     <link id="ios-favicon" rel="icon" type="image/png" href="">
+
+    <!-- Tipografía distintiva y legible para POS y retail -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN y librerías auxiliares -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,212 +29,229 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
 
-    <!-- Orbes decorativos de fondo -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
-        <div class="absolute -top-28 -left-24 w-80 h-80 lg:w-[34rem] lg:h-[34rem] bg-rose-400/25 rounded-full blur-[100px] lg:blur-[150px]"></div>
-        <div class="absolute top-1/4 -right-28 w-96 h-96 lg:w-[38rem] lg:h-[38rem] bg-indigo-400/25 rounded-full blur-[110px] lg:blur-[160px]"></div>
-        <div class="absolute -bottom-28 left-1/3 w-80 h-80 lg:w-[32rem] lg:h-[32rem] bg-sky-300/30 rounded-full blur-[100px] lg:blur-[140px]"></div>
-    </div>
-
     <!-- Notificación Toast Dinámico -->
-    <div id="toast-capsule" class="fixed safe-toast-top left-0 right-0 flex justify-center items-center pointer-events-none z-50 transition-all duration-300 transform -translate-y-28 opacity-0">
-        <div id="toast-body" class="glass-dock px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-white max-w-sm text-xs font-bold text-slate-800">
-            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+    <div id="toast-capsule" role="status" aria-live="polite" class="fixed safe-toast-top left-0 right-0 flex justify-center items-center pointer-events-none z-50 transition-all duration-300 transform -translate-y-28 opacity-0 px-4">
+        <div id="toast-body" class="glass-dock px-5 py-3 rounded-full flex items-center gap-2.5 max-w-sm text-sm font-bold text-[#1a201c]">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-[#2d6247] text-base" aria-hidden="true"></i>
             <span id="toast-msg">Mensaje</span>
         </div>
     </div>
 
     <!-- Indicador Pull-To-Refresh Reactivo -->
-    <div id="ptr-capsule" class="fixed safe-ptr-top left-0 right-0 flex justify-center items-center pointer-events-none z-50 transition-all duration-300 ease-out opacity-0" style="transform: translateY(-80px);">
-        <div class="glass-dock px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-3 border border-white/95 bg-white/95">
-            <i id="ptr-spinner" class="fa-solid fa-arrows-rotate text-emerald-700 text-sm transition-transform duration-200"></i>
-            <span id="ptr-text" class="text-xs font-black text-slate-800 tracking-tight">Desliza para actualizar</span>
+    <div id="ptr-capsule" aria-hidden="true" class="fixed safe-ptr-top left-0 right-0 flex justify-center items-center pointer-events-none z-50 transition-all duration-300 ease-out opacity-0" style="transform: translateY(-80px);">
+        <div class="glass-dock px-5 py-2.5 rounded-full flex items-center gap-3">
+            <i id="ptr-spinner" class="fa-solid fa-arrows-rotate text-[#234d38] text-sm transition-transform duration-200"></i>
+            <span id="ptr-text" class="text-xs font-bold text-[#1a201c] tracking-tight">Desliza para actualizar</span>
         </div>
     </div>
 
     <!-- Barra Superior -->
-    <header class="sticky top-0 z-40 px-3.5 pb-2 safe-header-top glass-nav">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-2.5">
-                <div class="relative flex items-center justify-center p-0.5 rounded-xl bg-gradient-to-tr from-white/95 to-white/40 shadow-xs border border-white/80">
-                    <canvas id="app-mini-icon" width="32" height="32" class="rounded-[10px] shadow-sm block"></canvas>
+    <header class="sticky top-0 z-40 px-3.5 pb-2.5 safe-header-top glass-nav">
+        <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative flex items-center justify-center p-0.5 rounded-xl bg-white border border-[#dfe3d9] shadow-xs shrink-0">
+                    <canvas id="app-mini-icon" width="32" height="32" class="rounded-[10px] block" aria-hidden="true"></canvas>
                 </div>
-                <div>
-                    <div class="flex items-center gap-1">
-                        <span class="text-[8px] font-black uppercase tracking-widest text-emerald-800 bg-emerald-100/90 px-1 py-0.2 rounded-md leading-none">En vivo</span>
-                        <span class="text-[9px] font-bold text-slate-400">• Google Sheets</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-[#1f4d36] bg-[#e6f2eb] px-1.5 py-0.5 rounded-md leading-none">En vivo</span>
+                        <span class="hidden sm:inline text-[11px] font-semibold text-[#5a655d]">Google Sheets</span>
                     </div>
-                    <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-900 leading-tight mt-0.5">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-[#1a201c] leading-tight mt-0.5 whitespace-nowrap">
                         Bodega & Ropa
                     </h1>
                 </div>
             </div>
 
             <!-- Navegación de Escritorio -->
-            <div class="hidden md:flex items-center gap-2 bg-slate-200/60 p-1.5 rounded-2xl border border-white/70">
-                <button onclick="cambiarTab('verificar')" id="btn-desktop-verificar" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition-all bg-white shadow-xs text-emerald-800 flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-receipt"></i> Venta
+            <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-1 bg-[#ebede6] p-1 rounded-2xl border border-[#dfe3d9]">
+                <button type="button" onclick="cambiarTab('verificar')" id="btn-desktop-verificar" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all bg-white shadow-xs text-[#1b3a2b] flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> Venta
                 </button>
-                <button onclick="cambiarTab('inventario')" id="btn-desktop-inventario" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-boxes-stacked"></i> Catálogo
+                <button type="button" onclick="cambiarTab('inventario')" id="btn-desktop-inventario" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-[#434d46] hover:text-[#1a201c] hover:bg-white/60 flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Catálogo
                 </button>
-                <button onclick="cambiarTab('caja')" id="btn-desktop-caja" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-cash-register"></i> Caja
+                <button type="button" onclick="cambiarTab('caja')" id="btn-desktop-caja" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-[#434d46] hover:text-[#1a201c] hover:bg-white/60 flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-cash-register" aria-hidden="true"></i> Caja
                 </button>
-                <button onclick="cambiarTab('registro')" id="btn-desktop-registro" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Registrar
+                <button type="button" onclick="cambiarTab('registro')" id="btn-desktop-registro" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-[#434d46] hover:text-[#1a201c] hover:bg-white/60 flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar
                 </button>
-                <button onclick="ejecutarEscaneoMenu()" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-800 to-slate-800 hover:from-emerald-700 hover:to-slate-700 text-white shadow-sm flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer">
-                    <i class="fa-solid fa-barcode text-xs"></i> Escanear
+                <button type="button" onclick="ejecutarEscaneoMenu()" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold btn-primary flex items-center gap-2 cursor-pointer ml-1">
+                    <i class="fa-solid fa-barcode text-xs" aria-hidden="true"></i> Escanear
                 </button>
-            </div>
+            </nav>
 
             <!-- Cesta Superior Derecha y Sincronización -->
-            <div class="flex items-center gap-1.5">
-                <button onclick="abrirModalCarrito()" title="Ver Cesta de Cobro" class="relative bg-white/95 hover:bg-white border border-white shadow-xs px-2.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all">
-                    <div class="relative">
-                        <i class="fa-solid fa-basket-shopping text-emerald-700 text-xs"></i>
-                        <span id="badge-cart-count" class="hidden absolute -top-1.5 -right-2 bg-emerald-600 text-white text-[8px] min-w-[14px] h-[14px] rounded-full font-black flex items-center justify-center px-0.5">0</span>
-                    </div>
-                    <span id="header-cart-total" class="text-[11px] font-black text-slate-800">S/ 0.00</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="abrirModalCarrito()" aria-label="Abrir cesta de cobro" title="Ver Cesta de Cobro" class="relative min-h-[40px] bg-white hover:bg-[#f3f9f5] border border-[#c8cec0] px-2.5 sm:px-3 py-1.5 rounded-full flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all shadow-xs">
+                    <span class="relative">
+                        <i class="fa-solid fa-basket-shopping text-[#234d38] text-sm" aria-hidden="true"></i>
+                        <span id="badge-cart-count" class="hidden absolute -top-2 -right-2.5 bg-[#234d38] text-white text-[10px] min-w-[18px] h-[18px] rounded-full font-bold flex items-center justify-center px-1 tabular-nums">0</span>
+                    </span>
+                    <span id="header-cart-total" class="text-xs font-bold text-[#1a201c] tabular-nums whitespace-nowrap">S/ 0.00</span>
                 </button>
 
-                <span id="badge-cola" class="hidden text-[10px] font-black text-amber-800 bg-amber-100/95 border border-amber-300 px-2 py-1 rounded-full items-center gap-1 shadow-xs" title="Operaciones pendientes">
-                    <i class="fa-solid fa-cloud-arrow-up text-[9px] animate-pulse text-amber-700"></i>
-                    <span id="badge-cola-count">0 pend.</span>
+                <span id="badge-cola" class="hidden min-h-[36px] text-xs font-bold text-[#92400e] bg-[#fffbeb] border border-[#fde68a] px-2.5 py-1 rounded-full items-center gap-1.5 shadow-xs" title="Operaciones pendientes por subir">
+                    <i class="fa-solid fa-cloud-arrow-up text-xs animate-pulse text-[#b45309]" aria-hidden="true"></i>
+                    <span id="badge-cola-count" class="tabular-nums">0 pend.</span>
                 </span>
 
-                <button onclick="cargarInventarioDesdeSheets(true)" title="Sincronizar ahora" class="active:scale-95 transition-transform bg-white/95 hover:bg-white border border-white shadow-xs px-2.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer">
-                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-400"></span>
-                    <span id="badge-total" class="text-[11px] font-black text-slate-800">0 prod.</span>
-                    <i id="sync-refresh-icon" class="fa-solid fa-rotate text-[10px] text-slate-400 ml-0.5 transition-transform"></i>
+                <button type="button" onclick="cargarInventarioDesdeSheets(true)" aria-label="Sincronizar catálogo con Google Sheets" title="Sincronizar ahora" class="min-h-[40px] active:scale-95 transition-all bg-white hover:bg-[#f4f5f0] border border-[#c8cec0] px-2.5 sm:px-3 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0" aria-hidden="true"></span>
+                    <span id="badge-total" class="text-xs font-bold text-[#1a201c] tabular-nums whitespace-nowrap">0 prod.</span>
+                    <i id="sync-refresh-icon" class="fa-solid fa-rotate text-xs text-[#5a655d] transition-transform" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
-        <div id="sync-progress-bar" class="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-emerald-600 via-teal-400 to-emerald-700 w-0 transition-all duration-300 opacity-0 pointer-events-none"></div>
+        <div id="sync-progress-bar" class="absolute bottom-0 left-0 h-[3px] bg-[#2d6247] w-0 transition-all duration-300 opacity-0 pointer-events-none"></div>
     </header>
 
-    <main id="main-content" class="relative z-10 max-w-6xl mx-auto w-full p-2.5 sm:p-4 flex-1 pb-24 lg:pb-10">
+    <main id="main-content" class="relative z-10 max-w-6xl mx-auto w-full px-3.5 py-4 sm:p-5 flex-1 pb-28 md:pb-12">
 
         <!-- ================= TAB 1: CONSULTA / VENTA ================= -->
-        <section id="tab-verificar" class="space-y-2.5 sm:space-y-3.5">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4">
-                
-                <!-- Buscador y Métricas Rápidas -->
-                <div class="lg:col-span-5 space-y-2 sm:space-y-2.5">
-                    <div class="glass-card p-1.5 sm:p-2 rounded-2xl shadow-xs border border-white/95 flex items-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs ml-2"></i>
-                        <input type="text" id="input-buscar-codigo" placeholder="Código o nombre (ej: 775..., Coca)..." class="w-full py-1 bg-transparent text-xs sm:text-sm focus:outline-none font-semibold text-slate-800 placeholder-slate-400" oninput="alEscribirBusqueda(this.value)" onkeydown="if(event.key==='Enter') buscarPorCodigoManual()">
-                        <button id="btn-limpiar-busqueda" onclick="limpiarBusqueda()" class="hidden w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 text-[10px] items-center justify-center cursor-pointer active:scale-90 transition-transform">
-                            <i class="fa-solid fa-xmark"></i>
+        <section id="tab-verificar" aria-label="Punto de venta" class="space-y-4 animate-panel-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+                <!-- Columna izquierda: Buscador, métricas y cesta -->
+                <div class="lg:col-span-5 space-y-3">
+                    <!-- Buscador Principal -->
+                    <div class="glass-card p-1.5 rounded-2xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-magnifying-glass text-[#5a655d] text-sm ml-2.5 shrink-0" aria-hidden="true"></i>
+                        <label for="input-buscar-codigo" class="sr-only">Buscar producto por código o nombre</label>
+                        <input type="text" id="input-buscar-codigo" placeholder="Código o nombre (ej: 775..., Coca)..." class="w-full min-h-[44px] py-2 bg-transparent text-base sm:text-sm focus:outline-none font-semibold text-[#1a201c] placeholder-[#6c766e]" oninput="alEscribirBusqueda(this.value)" onkeydown="if(event.key==='Enter') buscarPorCodigoManual()">
+                        <button type="button" id="btn-limpiar-busqueda" onclick="limpiarBusqueda()" aria-label="Limpiar búsqueda" class="hidden w-9 h-9 rounded-full bg-[#ebede6] hover:bg-[#dfe3d9] text-[#434d46] text-xs items-center justify-center cursor-pointer active:scale-90 transition-transform shrink-0">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                         </button>
-                        <button onclick="buscarPorCodigoManual()" class="bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 active:scale-95 transition-all text-white px-3 py-1.5 rounded-xl text-[11px] font-black shadow-xs cursor-pointer whitespace-nowrap">
+                        <button type="button" onclick="buscarPorCodigoManual()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold btn-primary cursor-pointer whitespace-nowrap shrink-0">
                             Buscar
                         </button>
                     </div>
-                    <div id="resultados-busqueda-rapida" class="hidden glass-card rounded-2xl overflow-hidden mt-2" role="listbox" aria-label="Productos encontrados"></div>
 
-                    <!-- Métricas compactas -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="glass-card p-2 sm:p-3 rounded-2xl border border-white/95 flex items-center justify-between">
+                    <div id="resultados-busqueda-rapida" class="hidden glass-card rounded-2xl overflow-hidden" role="listbox" aria-label="Productos encontrados"></div>
+
+                    <!-- Banner de Carrito en POS (aparece arriba cuando hay ítems) -->
+                    <button type="button" id="banner-carrito-flotante" onclick="abrirModalCarrito()" class="hidden w-full text-left bg-[#1b3a2b] hover:bg-[#13291e] text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/15 text-white flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+                            </div>
                             <div>
-                                <span class="text-[8px] sm:text-[9px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-1">
-                                    <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Catálogo
-                                </span>
-                                <div id="metric-total" class="text-base sm:text-lg font-black text-slate-900 mt-0.5">0</div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#b7dec9] block">Cesta de cobro</span>
+                                <div id="banner-carrito-items" class="text-sm font-bold text-white leading-tight">0 productos</div>
                             </div>
                         </div>
-                        <div onclick="filtrarPocoStock()" title="Toca para ver productos por reponer" class="glass-card p-2 sm:p-3 rounded-2xl border border-white/95 flex items-center justify-between cursor-pointer hover:bg-rose-50/50 active:scale-95 transition-all">
+                        <div class="text-right flex items-center gap-2">
                             <div>
-                                <span class="text-[8px] sm:text-[9px] font-black uppercase text-rose-500 tracking-wider flex items-center gap-1">
-                                    <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Pocas un.
-                                </span>
-                                <div id="metric-bajos" class="text-base sm:text-lg font-black text-rose-600 mt-0.5">0</div>
+                                <span class="text-[11px] text-[#b7dec9] font-semibold block">Cobrar</span>
+                                <span id="banner-carrito-total" class="text-lg font-bold text-white tabular-nums">S/ 0.00</span>
                             </div>
-                            <i class="fa-solid fa-chevron-right text-[11px] text-rose-400"></i>
+                            <i class="fa-solid fa-chevron-right text-xs text-[#b7dec9]" aria-hidden="true"></i>
                         </div>
-                    </div>
+                    </button>
 
-                    <!-- Controles Rápidos: Venta Granel y Auto-Carrito -->
-                    <div class="flex items-center justify-between gap-2 p-2 glass-card rounded-2xl">
-                        <button onclick="abrirModalVentaManual()" class="flex-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 py-2 px-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-xs">
-                            <i class="fa-solid fa-scale-balanced text-emerald-700"></i> Venta Libre / Varios
+                    <!-- Controles Rápidos: Venta Libre y Auto-Carrito -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <button type="button" onclick="abrirModalVentaManual()" class="w-full min-h-[46px] btn-secondary py-2.5 px-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                            <i class="fa-solid fa-scale-balanced text-[#234d38]" aria-hidden="true"></i>
+                            <span>Venta Libre / Varios</span>
                         </button>
-                        <label class="flex items-center gap-2 cursor-pointer bg-emerald-50/70 border border-emerald-200/70 py-1.5 px-2.5 rounded-xl">
-                            <input type="checkbox" id="check-auto-carrito" class="w-3.5 h-3.5 text-emerald-700 rounded accent-emerald-700">
-                            <span class="text-[10px] font-bold text-emerald-900 leading-tight">Sumar directo al Carrito</span>
+                        <label for="check-auto-carrito" class="min-h-[46px] flex items-center justify-between gap-3 cursor-pointer bg-[#f3f9f5] hover:bg-[#e6f2eb] border border-[#c3dfd0] py-2.5 px-3.5 rounded-2xl transition-colors">
+                            <span class="text-xs font-bold text-[#1b3a2b] leading-snug flex items-center gap-2">
+                                <i class="fa-solid fa-bolt text-[#2d6247]" aria-hidden="true"></i>
+                                Al escanear, sumar directo a la cesta
+                            </span>
+                            <input type="checkbox" id="check-auto-carrito" class="w-5 h-5 rounded cursor-pointer shrink-0">
                         </label>
                     </div>
 
-                    <!-- Banner de Carrito en POS -->
-                    <div id="banner-carrito-flotante" onclick="abrirModalCarrito()" class="hidden glass-dock p-3 rounded-2xl border border-emerald-300 shadow-md flex items-center justify-between cursor-pointer hover:bg-emerald-50/90 active:scale-98 transition-all">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xs shadow-xs">
-                                <i class="fa-solid fa-basket-shopping"></i>
-                            </div>
+                    <!-- Métricas compactas -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between">
                             <div>
-                                <span class="text-[9px] font-black uppercase tracking-wider text-emerald-800">Cesta de Cobro</span>
-                                <div id="banner-carrito-items" class="text-xs font-black text-slate-800 leading-tight">0 productos</div>
+                                <span class="text-xs font-bold text-[#5a655d] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-boxes-stacked text-[#2d6247]" aria-hidden="true"></i> Catálogo
+                                </span>
+                                <div id="metric-total" class="text-xl font-bold text-[#1a201c] mt-0.5 tabular-nums font-display">0</div>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <span class="text-[9px] text-slate-400 font-bold block uppercase">Total</span>
-                            <span id="banner-carrito-total" class="text-base font-black text-emerald-800">S/ 0.00</span>
-                        </div>
+                        <button type="button" onclick="filtrarPocoStock()" title="Ver productos por reponer" class="text-left glass-card p-3.5 rounded-2xl flex items-center justify-between cursor-pointer hover:border-[#fecaca] hover:bg-[#fef2f2]/60 active:scale-[0.98] transition-all">
+                            <div>
+                                <span class="text-xs font-bold text-[#b91c1c] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation text-[#dc2626]" aria-hidden="true"></i> Pocas un.
+                                </span>
+                                <div id="metric-bajos" class="text-xl font-bold text-[#b91c1c] mt-0.5 tabular-nums font-display">0</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-xs text-[#dc2626]" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Tarjeta de Producto Seleccionado -->
+                <!-- Columna derecha: Tarjeta de Producto Seleccionado o Estado Vacío -->
                 <div class="lg:col-span-7">
-                    <div id="card-producto" class="hidden glass-card p-3 sm:p-4.5 rounded-2xl sm:rounded-3xl space-y-2.5 sm:space-y-3.5 border border-white shadow-lg">
-                        <div class="flex gap-2.5 items-center">
-                            <img id="card-img" src="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl object-cover bg-slate-100 border border-white/90 shadow-xs hidden flex-shrink-0" onerror="this.classList.add('hidden')">
+                    <article id="card-producto" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-4">
+                        <div class="flex gap-3.5 items-start">
+                            <img id="card-img" src="" alt="Foto del producto" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-[#ebede6] border border-[#dfe3d9] hidden shrink-0" onerror="this.classList.add('hidden')">
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1 flex-wrap">
-                                    <span id="card-categoria" class="text-[8px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100/70 border border-emerald-200/60 px-2 py-0.5 rounded-md inline-block"></span>
-                                    <span id="card-alerta-stock" class="hidden text-[8px] font-black uppercase tracking-wider text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded-md">Poco Stock</span>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span id="card-categoria" class="text-xs font-bold text-[#1b3a2b] bg-[#e6f2eb] border border-[#c3dfd0] px-2.5 py-0.5 rounded-lg inline-block"></span>
+                                    <span id="card-alerta-stock" class="hidden text-xs font-bold text-[#b91c1c] bg-[#fef2f2] border border-[#fecaca] px-2.5 py-0.5 rounded-lg">Poco stock</span>
                                 </div>
-                                <h3 id="card-nombre" class="text-sm sm:text-base font-black text-slate-900 leading-tight mt-0.5 break-words"></h3>
-                                <span id="card-codigo" class="text-[10px] font-mono text-slate-400 font-bold block truncate"></span>
+                                <h2 id="card-nombre" class="text-lg sm:text-xl font-bold text-[#1a201c] leading-snug mt-1.5 break-words"></h2>
+                                <span id="card-codigo" class="text-xs font-mono text-[#5a655d] font-medium block truncate mt-0.5"></span>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl text-center">
-                                <span class="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-emerald-800 block">Venta</span>
-                                <span id="card-precio" class="text-base sm:text-xl font-black text-emerald-800"></span>
+                        <!-- Precio, Stock y Costo -->
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-[#f3f9f5] border border-[#c3dfd0] p-3 rounded-2xl text-center">
+                                <span class="text-xs font-bold text-[#234d38] block">Venta</span>
+                                <span id="card-precio" class="text-xl sm:text-2xl font-bold text-[#1b3a2b] tabular-nums font-display block mt-0.5"></span>
                             </div>
-                            <div class="bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl text-center">
-                                <span class="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-amber-800 block">Stock</span>
-                                <span id="card-stock" class="text-base sm:text-xl font-black text-amber-800"></span>
+                            <div class="bg-[#fffbeb] border border-[#fde68a] p-3 rounded-2xl text-center">
+                                <span class="text-xs font-bold text-[#92400e] block">Stock</span>
+                                <span id="card-stock" class="text-xl sm:text-2xl font-bold text-[#78350f] tabular-nums font-display block mt-0.5"></span>
                             </div>
-                            <div class="bg-blue-500/10 border border-blue-500/20 p-2 rounded-xl text-center flex flex-col justify-center">
-                                <span class="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-blue-800 block">Costo</span>
-                                <span id="card-costo" class="text-xs sm:text-sm font-black text-blue-900">S/ 0.00</span>
+                            <div class="bg-[#f4f5f0] border border-[#dfe3d9] p-3 rounded-2xl text-center flex flex-col justify-center">
+                                <span class="text-xs font-bold text-[#434d46] block">Costo</span>
+                                <span id="card-costo" class="text-sm sm:text-base font-bold text-[#1a201c] tabular-nums font-display mt-0.5">S/ 0.00</span>
                             </div>
                         </div>
 
-                        <!-- Botones de Acción -->
-                        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                            <button onclick="agregarAlCarritoDesdeCard()" class="bg-gradient-to-r from-emerald-700 to-teal-700 active:scale-95 transition-all text-white py-2.5 px-2 rounded-xl font-black text-xs shadow-xs flex items-center justify-center gap-1 cursor-pointer">
-                                <i class="fa-solid fa-cart-plus text-xs"></i> Al Carrito (+1)
+                        <!-- Botones de Acción con Jerarquía Clara -->
+                        <div class="space-y-2.5 pt-1">
+                            <button type="button" onclick="agregarAlCarritoDesdeCard()" class="w-full min-h-[50px] btn-primary py-3 px-4 rounded-2xl text-base flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                                <span>Añadir a la cesta (+1)</span>
                             </button>
-                            <button onclick="sumarStockDirecto(1)" class="bg-slate-800 hover:bg-slate-900 text-white py-2.5 px-2 rounded-xl font-black text-xs shadow-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-plus text-[10px]"></i> Sumar Stock (+1)
-                            </button>
-                            <button onclick="abrirModalEdicion(productoSeleccionado)" class="bg-white/90 active:scale-95 transition-all text-slate-700 hover:text-slate-900 border border-slate-200/80 py-2.5 px-2 rounded-xl font-black text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-pen-to-square text-[10px]"></i> Editar
-                            </button>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="sumarStockDirecto(1)" class="min-h-[44px] btn-secondary py-2.5 px-3 rounded-2xl text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-plus text-xs text-[#234d38]" aria-hidden="true"></i> Sumar stock (+1)
+                                </button>
+                                <button type="button" onclick="abrirModalEdicion(productoSeleccionado)" class="min-h-[44px] btn-secondary py-2.5 px-3 rounded-2xl text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square text-xs text-[#434d46]" aria-hidden="true"></i> Editar
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    </article>
 
-                    <!-- Estado Vacío Inicial -->
-                    <div id="card-vacio" class="text-center py-10 sm:py-14 px-4 glass-card rounded-2xl sm:rounded-3xl border border-white">
-                        <div class="w-12 h-12 bg-slate-100/90 rounded-2xl flex items-center justify-center mx-auto mb-2 text-slate-400 text-xl shadow-inner border border-white">
-                            <i class="fa-solid fa-barcode"></i>
+                    <!-- Estado Vacío Inicial con CTA Directo -->
+                    <div id="card-vacio" class="text-center py-10 sm:py-14 px-6 glass-card rounded-3xl">
+                        <div class="w-14 h-14 bg-[#f3f9f5] border border-[#c3dfd0] rounded-2xl flex items-center justify-center mx-auto mb-3 text-[#234d38] text-2xl">
+                            <i class="fa-solid fa-barcode" aria-hidden="true"></i>
                         </div>
-                        <h4 class="font-black text-slate-800 text-sm">Terminal Listo</h4>
-                        <p class="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto font-medium">Usa el botón de escanear o escribe arriba para consultar productos.</p>
+                        <h2 class="font-bold text-[#1a201c] text-lg">Listo para atender</h2>
+                        <p class="text-sm text-[#5a655d] mt-1.5 max-w-sm mx-auto">
+                            Escanea el código de barras de un producto o escríbelo arriba para ver su precio, stock y cobrar.
+                        </p>
+                        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                            <button type="button" onclick="ejecutarEscaneoMenu()" class="min-h-[46px] px-5 py-2.5 rounded-2xl text-sm btn-primary inline-flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-barcode" aria-hidden="true"></i> Escanear producto
+                            </button>
+                            <button type="button" onclick="document.getElementById('input-buscar-codigo').focus()" class="min-h-[46px] px-4 py-2.5 rounded-2xl text-sm btn-secondary inline-flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-magnifying-glass text-xs text-[#5a655d]" aria-hidden="true"></i> Buscar por nombre
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -237,361 +259,369 @@
         </section>
 
         <!-- ================= TAB 2: INVENTARIO ================= -->
-        <section id="tab-inventario" class="space-y-2.5 hidden">
-            <div class="glass-card p-2 rounded-2xl flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-1">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs ml-2"></i>
-                    <input type="text" id="filtro-buscar" onkeyup="renderizarInventario()" placeholder="Filtrar código o nombre..." class="w-full py-1 bg-transparent text-xs sm:text-sm focus:outline-none font-semibold text-slate-800 placeholder-slate-400">
+        <section id="tab-inventario" aria-label="Catálogo de productos" class="space-y-3.5 hidden animate-panel-in">
+            <div class="glass-card p-2 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="flex items-center gap-2 flex-1 px-2">
+                    <i class="fa-solid fa-magnifying-glass text-[#5a655d] text-sm shrink-0" aria-hidden="true"></i>
+                    <label for="filtro-buscar" class="sr-only">Filtrar catálogo por código o nombre</label>
+                    <input type="text" id="filtro-buscar" onkeyup="renderizarInventario()" placeholder="Filtrar por código o nombre..." class="w-full min-h-[44px] py-2 bg-transparent text-base sm:text-sm focus:outline-none font-semibold text-[#1a201c] placeholder-[#6c766e]">
                 </div>
-                <select id="filtro-categoria" onchange="renderizarInventario()" class="bg-white/90 border border-slate-200/80 rounded-xl px-2.5 py-1 text-[11px] font-black text-slate-700 focus:outline-none">
-                    <option value="TODOS">Todos</option>
+                <label for="filtro-categoria" class="sr-only">Filtrar por categoría</label>
+                <select id="filtro-categoria" onchange="renderizarInventario()" class="min-h-[44px] bg-[#f4f5f0] border border-[#c8cec0] rounded-xl px-3.5 py-2 text-sm font-bold text-[#1a201c] focus:outline-none cursor-pointer">
+                    <option value="TODOS">Todas las categorías</option>
                     <option value="Bodega">Bodega</option>
                     <option value="Ropa">Ropa</option>
                 </select>
             </div>
 
             <!-- Vista Móvil -->
-            <div id="lista-inventario-mobile" class="space-y-1.5 lg:hidden"></div>
+            <div id="lista-inventario-mobile" class="space-y-2 lg:hidden"></div>
 
             <!-- Vista Escritorio -->
-            <div class="hidden lg:block glass-card rounded-2xl overflow-hidden border border-white shadow-xs">
+            <div class="hidden lg:block glass-card rounded-2xl overflow-hidden">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-100/70 border-b border-slate-200/60 text-[10px] font-black uppercase tracking-wider text-slate-500">
-                            <th class="p-3">Foto</th>
-                            <th class="p-3">Código</th>
-                            <th class="p-3">Categoría</th>
-                            <th class="p-3">Producto</th>
-                            <th class="p-3">Costo</th>
-                            <th class="p-3">Precio</th>
-                            <th class="p-3">Stock</th>
-                            <th class="p-3 text-center">Acciones</th>
+                        <tr class="bg-[#f4f5f0] border-b border-[#dfe3d9] text-xs font-bold uppercase tracking-wider text-[#434d46]">
+                            <th class="p-3.5">Foto</th>
+                            <th class="p-3.5">Código</th>
+                            <th class="p-3.5">Categoría</th>
+                            <th class="p-3.5">Producto</th>
+                            <th class="p-3.5 text-right">Costo</th>
+                            <th class="p-3.5 text-right">Precio</th>
+                            <th class="p-3.5 text-right">Stock</th>
+                            <th class="p-3.5 text-center">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="lista-inventario-desktop" class="divide-y divide-slate-100 text-xs"></tbody>
+                    <tbody id="lista-inventario-desktop" class="divide-y divide-[#ebede6] text-sm"></tbody>
                 </table>
             </div>
         </section>
 
         <!-- ================= TAB 3: REGISTRO ================= -->
-        <section id="tab-registro" class="space-y-2.5 hidden">
-            <div class="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3.5 max-w-xl mx-auto shadow-lg border border-white">
-                <div class="flex justify-between items-center border-b border-slate-200/50 pb-2.5">
+        <section id="tab-registro" aria-label="Registrar nuevo producto" class="space-y-3 hidden animate-panel-in">
+            <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4 max-w-xl mx-auto">
+                <div class="flex justify-between items-center gap-3 border-b border-[#ebede6] pb-3.5">
                     <div>
-                        <span class="text-[9px] font-black uppercase text-emerald-800 tracking-wider">Alta de Mercancía</span>
-                        <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-1.5 mt-0.5">
-                            <i class="fa-solid fa-cloud-arrow-up text-emerald-800"></i> Registrar en Sheets
-                        </h3>
+                        <span class="text-xs font-bold uppercase text-[#234d38] tracking-wider">Alta de mercancía</span>
+                        <h2 class="font-bold text-[#1a201c] text-lg flex items-center gap-2 mt-0.5">
+                            <i class="fa-solid fa-cloud-arrow-up text-[#234d38]" aria-hidden="true"></i> Registrar producto
+                        </h2>
                     </div>
-                    <button onclick="abrirCamara('registro')" class="text-[11px] font-black text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-xl border border-emerald-200 active:scale-95 transition-all cursor-pointer flex items-center gap-1">
-                        <i class="fa-solid fa-barcode text-xs"></i> Escanear
+                    <button type="button" onclick="abrirCamara('registro')" class="min-h-[44px] text-xs font-bold text-[#1b3a2b] bg-[#e6f2eb] hover:bg-[#d5eadf] px-3.5 py-2 rounded-xl border border-[#c3dfd0] active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-barcode text-sm" aria-hidden="true"></i> Escanear
                     </button>
                 </div>
 
-                <form onsubmit="guardarNuevoProducto(event)" class="space-y-2.5">
-                    <div id="registro-auto-status" class="hidden rounded-2xl p-2.5 text-xs font-bold flex items-center gap-2 border"></div>
+                <form onsubmit="guardarNuevoProducto(event)" class="space-y-3.5">
+                    <div id="registro-auto-status" role="status" aria-live="polite" class="hidden rounded-2xl p-3 text-xs font-bold flex items-center gap-2 border"></div>
 
                     <div>
-                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">CÓDIGO DE BARRAS / EAN</label>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="nuevo-codigo" required placeholder="Ej: 775012345678 o ROP-POL-001" onkeydown="if(event.key==='Enter'){event.preventDefault(); consultarProductoEnCatalogoGlobal(this.value);}" class="flex-1 p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-mono focus:outline-none font-bold">
-                            <button type="button" onclick="consultarProductoEnCatalogoGlobal(document.getElementById('nuevo-codigo').value)" title="Buscar nombre e imagen automáticamente" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-black flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto
+                        <label for="nuevo-codigo" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Código de barras / EAN</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="nuevo-codigo" required placeholder="Ej: 775012345678 o ROP-POL-001" onkeydown="if(event.key==='Enter'){event.preventDefault(); consultarProductoEnCatalogoGlobal(this.value);}" class="flex-1 min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-mono font-semibold">
+                            <button type="button" onclick="consultarProductoEnCatalogoGlobal(document.getElementById('nuevo-codigo').value)" title="Buscar nombre e imagen automáticamente" class="min-h-[46px] px-4 py-2 bg-[#e6f2eb] hover:bg-[#d5eadf] text-[#1b3a2b] border border-[#c3dfd0] rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Auto
                             </button>
                         </div>
                     </div>
 
-                    <div id="registro-preview-auto" class="hidden bg-emerald-50/70 border border-emerald-200/80 p-3 rounded-2xl flex items-center gap-3">
-                        <img id="registro-auto-img" src="" class="w-14 h-14 object-cover rounded-xl bg-white border border-emerald-100 shadow-xs shrink-0 hidden" onerror="this.classList.add('hidden')">
+                    <div id="registro-preview-auto" class="hidden bg-[#f3f9f5] border border-[#c3dfd0] p-3.5 rounded-2xl flex items-center gap-3">
+                        <img id="registro-auto-img" src="" alt="Vista previa del producto" class="w-14 h-14 object-cover rounded-xl bg-white border border-[#c3dfd0] shrink-0 hidden" onerror="this.classList.add('hidden')">
                         <div class="min-w-0 flex-1">
-                            <span class="text-[9px] font-black uppercase text-emerald-700 tracking-wider block">Detectado automáticamente</span>
-                            <p id="registro-auto-nombre-preview" class="text-sm font-black text-slate-900 truncate"></p>
-                            <button type="button" onclick="desbloquearCamposRegistro()" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 underline mt-0.5 cursor-pointer">Editar nombre o foto</button>
+                            <span class="text-xs font-bold text-[#234d38] block">Detectado automáticamente</span>
+                            <p id="registro-auto-nombre-preview" class="text-sm font-bold text-[#1a201c] truncate"></p>
+                            <button type="button" onclick="desbloquearCamposRegistro()" class="text-xs font-bold text-[#434d46] hover:text-[#1a201c] underline mt-1 cursor-pointer">Editar nombre o foto</button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">CATEGORÍA</label>
-                            <select id="nuevo-categoria" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-bold focus:outline-none">
+                            <label for="nuevo-categoria" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Categoría</label>
+                            <select id="nuevo-categoria" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold">
                                 <option value="Bodega">Bodega</option>
                                 <option value="Ropa">Ropa</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">PRECIO VENTA (S/)</label>
-                            <input type="number" step="0.10" id="nuevo-precio" inputmode="decimal" required placeholder="0.00" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-black text-emerald-700 focus:outline-none">
+                            <label for="nuevo-precio" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Precio venta (S/)</label>
+                            <input type="number" step="0.10" min="0" id="nuevo-precio" inputmode="decimal" required placeholder="0.00" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold text-[#1b3a2b] tabular-nums">
                         </div>
                     </div>
 
                     <div id="registro-campo-nombre">
-                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">NOMBRE DEL PRODUCTO</label>
-                        <input type="text" id="nuevo-nombre" required placeholder="Ej: Coca-Cola 500ml / Polo Oversize M" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none">
+                        <label for="nuevo-nombre" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Nombre del producto</label>
+                        <input type="text" id="nuevo-nombre" required placeholder="Ej: Coca-Cola 500ml / Polo Oversize M" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-semibold">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">STOCK INICIAL</label>
-                            <input type="number" id="nuevo-stock" inputmode="numeric" pattern="[0-9]*" required placeholder="0" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-black focus:outline-none">
+                            <label for="nuevo-stock" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Stock inicial</label>
+                            <input type="number" min="0" id="nuevo-stock" inputmode="numeric" pattern="[0-9]*" required placeholder="0" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold tabular-nums">
                         </div>
                         <div>
-                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">COSTO (S/)</label>
-                            <input type="number" step="0.10" id="nuevo-costo" inputmode="decimal" placeholder="0.00" class="w-full p-2.5 bg-white/80 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none">
+                            <label for="nuevo-costo" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Costo (S/)</label>
+                            <input type="number" step="0.10" min="0" id="nuevo-costo" inputmode="decimal" placeholder="0.00" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-semibold tabular-nums">
                         </div>
                     </div>
 
-                    <div id="registro-campo-foto" class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
-                        <span class="block text-[9px] font-black uppercase text-slate-500 tracking-wider">Fotografía del Producto</span>
-                        <div class="flex items-center gap-2.5">
-                            <label class="flex-1 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-                                <i class="fa-solid fa-camera text-emerald-700 text-sm"></i>
-                                <span id="label-tomar-foto">Tomar Foto con Cámara</span>
+                    <div id="registro-campo-foto" class="surface-muted p-3.5 rounded-2xl space-y-2.5">
+                        <span class="block text-xs font-bold uppercase text-[#434d46] tracking-wider">Fotografía del producto</span>
+                        <div class="flex items-center gap-3">
+                            <label for="input-foto-camara" class="flex-1 min-h-[46px] btn-secondary py-2.5 px-3.5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-camera text-[#234d38] text-base" aria-hidden="true"></i>
+                                <span id="label-tomar-foto">Tomar foto con cámara</span>
                                 <input type="file" id="input-foto-camara" accept="image/*" capture="environment" onchange="capturarYProcesarFoto(event)" class="hidden">
                             </label>
 
-                            <div id="preview-foto-container" class="hidden relative flex-shrink-0">
-                                <img id="preview-foto-img" src="" class="w-11 h-11 object-cover rounded-xl border border-white shadow-sm ring-1 ring-black/5">
-                                <button type="button" onclick="quitarFotoCapturada()" class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-rose-500 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[9px] shadow-sm cursor-pointer transition-transform active:scale-90">
-                                    <i class="fa-solid fa-xmark"></i>
+                            <div id="preview-foto-container" class="hidden relative shrink-0">
+                                <img id="preview-foto-img" src="" alt="Foto capturada" class="w-12 h-12 object-cover rounded-xl border border-[#c8cec0]">
+                                <button type="button" onclick="quitarFotoCapturada()" aria-label="Quitar foto" class="absolute -top-2 -right-2 w-6 h-6 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-full flex items-center justify-center text-xs shadow-sm cursor-pointer active:scale-90">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <button type="submit" id="btn-guardar-nuevo" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black text-xs sm:text-sm shadow-md mt-1 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Guardar en Sheets
+                    <button type="submit" id="btn-guardar-nuevo" class="w-full min-h-[50px] btn-primary py-3 rounded-2xl text-base mt-2 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Guardar en Sheets
                     </button>
                 </form>
             </div>
         </section>
 
         <!-- ================= TAB 4: CAJA & HISTORIAL DE VENTAS ================= -->
-        <section id="tab-caja" class="space-y-3.5 hidden">
-            <div class="glass-card p-4 sm:p-5 rounded-3xl space-y-3.5 border border-white shadow-lg">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/50 pb-3">
+        <section id="tab-caja" aria-label="Caja y ventas del día" class="space-y-4 hidden animate-panel-in">
+            <div class="glass-card p-5 rounded-3xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#ebede6] pb-3.5">
                     <div>
-                        <span class="text-[9px] font-black uppercase text-emerald-800 tracking-wider">Cierre y Balance</span>
-                        <h3 class="font-black text-slate-900 text-lg flex items-center gap-2">
-                            <i class="fa-solid fa-cash-register text-emerald-800"></i> Caja del Día
-                        </h3>
+                        <span class="text-xs font-bold uppercase text-[#234d38] tracking-wider">Cierre y balance</span>
+                        <h2 class="font-bold text-[#1a201c] text-xl flex items-center gap-2 mt-0.5">
+                            <i class="fa-solid fa-cash-register text-[#234d38]" aria-hidden="true"></i> Caja del Día
+                        </h2>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="exportarReporteVentas()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 py-1.5 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-xs">
-                            <i class="fa-solid fa-share-nodes text-emerald-700"></i> Compartir Resumen
+                        <button type="button" onclick="exportarReporteVentas()" class="min-h-[42px] btn-secondary py-2 px-3.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-share-nodes text-[#234d38]" aria-hidden="true"></i> Compartir resumen
                         </button>
-                        <button onclick="abrirModalConfirmarReinicioCaja()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 py-1.5 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-xs">
-                            <i class="fa-solid fa-arrows-rotate"></i> Reiniciar Caja
+                        <button type="button" onclick="abrirModalConfirmarReinicioCaja()" class="min-h-[42px] btn-danger-soft py-2 px-3.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Reiniciar caja
                         </button>
                     </div>
                 </div>
 
                 <!-- Métricas de Recaudación -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div class="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-2xl text-center">
-                        <span class="text-[9px] font-black uppercase text-emerald-800 block">Total Recaudado</span>
-                        <span id="caja-total-recaudado" class="text-lg sm:text-2xl font-black text-emerald-800">S/ 0.00</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-[#f3f9f5] border border-[#c3dfd0] p-3.5 rounded-2xl text-center">
+                        <span class="text-xs font-bold text-[#234d38] block">Total recaudado</span>
+                        <span id="caja-total-recaudado" class="text-xl sm:text-2xl font-bold text-[#1b3a2b] tabular-nums font-display block mt-1">S/ 0.00</span>
                     </div>
-                    <div class="bg-slate-100 border border-slate-200 p-3 rounded-2xl text-center">
-                        <span class="text-[9px] font-black uppercase text-slate-600 block">Nº de Ventas</span>
-                        <span id="caja-total-tickets" class="text-lg sm:text-2xl font-black text-slate-900">0</span>
+                    <div class="surface-muted p-3.5 rounded-2xl text-center">
+                        <span class="text-xs font-bold text-[#434d46] block">Nº de ventas</span>
+                        <span id="caja-total-tickets" class="text-xl sm:text-2xl font-bold text-[#1a201c] tabular-nums font-display block mt-1">0</span>
                     </div>
-                    <div class="bg-blue-500/10 border border-blue-500/20 p-3 rounded-2xl text-center">
-                        <span class="text-[9px] font-black uppercase text-blue-800 block">Ganancia Neta</span>
-                        <span id="caja-total-ganancia" class="text-lg sm:text-2xl font-black text-blue-800">S/ 0.00</span>
+                    <div class="bg-[#eff6ff] border border-[#bfdbfe] p-3.5 rounded-2xl text-center">
+                        <span class="text-xs font-bold text-[#1e40af] block">Ganancia neta</span>
+                        <span id="caja-total-ganancia" class="text-xl sm:text-2xl font-bold text-[#1d4ed8] tabular-nums font-display block mt-1">S/ 0.00</span>
                     </div>
-                    <div class="bg-amber-500/10 border border-amber-500/20 p-3 rounded-2xl text-center">
-                        <span class="text-[9px] font-black uppercase text-amber-800 block">Unidades Vendidas</span>
-                        <span id="caja-total-articulos" class="text-lg sm:text-2xl font-black text-amber-800">0 un.</span>
+                    <div class="bg-[#fffbeb] border border-[#fde68a] p-3.5 rounded-2xl text-center">
+                        <span class="text-xs font-bold text-[#92400e] block">Unidades vendidas</span>
+                        <span id="caja-total-articulos" class="text-xl sm:text-2xl font-bold text-[#78350f] tabular-nums font-display block mt-1">0 un.</span>
                     </div>
                 </div>
 
                 <!-- Desglose por Métodos de Pago -->
-                <div class="grid grid-cols-3 gap-2 pt-1 text-center text-xs font-bold">
-                    <div class="bg-white/80 border border-slate-200/80 p-2.5 rounded-xl">
-                        <span class="text-[9px] font-black uppercase text-slate-400 block"><i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Efectivo</span>
-                        <span id="caja-pago-efectivo" class="font-black text-slate-800 text-sm">S/ 0.00</span>
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-white border border-[#dfe3d9] p-3 rounded-2xl">
+                        <span class="text-xs font-bold text-[#434d46] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-money-bill-wave text-[#2d6247]" aria-hidden="true"></i> Efectivo
+                        </span>
+                        <span id="caja-pago-efectivo" class="font-bold text-[#1a201c] text-base tabular-nums font-display block mt-1">S/ 0.00</span>
                     </div>
-                    <div class="bg-white/80 border border-slate-200/80 p-2.5 rounded-xl">
-                        <span class="text-[9px] font-black uppercase text-purple-600 block"><i class="fa-solid fa-mobile-screen"></i> Yape / Plin</span>
-                        <span id="caja-pago-yape" class="font-black text-purple-700 text-sm">S/ 0.00</span>
+                    <div class="bg-[#f5f3ff] border border-[#ddd6fe] p-3 rounded-2xl">
+                        <span class="text-xs font-bold text-[#6d28d9] flex items-center justify-center gap-1 whitespace-nowrap">
+                            <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Yape<span class="hidden sm:inline"> / Plin</span>
+                        </span>
+                        <span id="caja-pago-yape" class="font-bold text-[#5b21b6] text-base tabular-nums font-display block mt-1">S/ 0.00</span>
                     </div>
-                    <div class="bg-white/80 border border-slate-200/80 p-2.5 rounded-xl">
-                        <span class="text-[9px] font-black uppercase text-blue-600 block"><i class="fa-solid fa-credit-card"></i> Tarjeta</span>
-                        <span id="caja-pago-tarjeta" class="font-black text-blue-700 text-sm">S/ 0.00</span>
+                    <div class="bg-[#eff6ff] border border-[#bfdbfe] p-3 rounded-2xl">
+                        <span class="text-xs font-bold text-[#1d4ed8] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-credit-card" aria-hidden="true"></i> Tarjeta
+                        </span>
+                        <span id="caja-pago-tarjeta" class="font-bold text-[#1e40af] text-base tabular-nums font-display block mt-1">S/ 0.00</span>
                     </div>
                 </div>
             </div>
 
             <!-- Listado de Transacciones del Día -->
-            <div class="glass-card p-4 rounded-3xl space-y-3 border border-white shadow-lg">
-                <div class="flex items-center justify-between">
-                    <h4 class="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                        <i class="fa-solid fa-clock-rotate-left text-emerald-700"></i> Registro de Operaciones (Hoy)
-                    </h4>
-                    <span id="caja-contador-ventas-sub" class="text-[10px] font-bold text-slate-400">0 operaciones</span>
+            <div class="glass-card p-5 rounded-3xl space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-[#1a201c] text-base flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-[#234d38]" aria-hidden="true"></i> Operaciones de hoy
+                    </h3>
+                    <span id="caja-contador-ventas-sub" class="text-xs font-semibold text-[#5a655d] tabular-nums">0 operaciones</span>
                 </div>
-                <div id="lista-historial-ventas" class="space-y-2"></div>
+                <div id="lista-historial-ventas" class="space-y-2.5"></div>
             </div>
         </section>
 
     </main>
 
     <!-- ================= MODAL ANULAR / CANCELAR VENTA ================= -->
-    <div id="modal-anular-venta" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-modal rounded-3xl p-5 max-w-sm w-full space-y-3.5 border border-white shadow-2xl">
-            <div class="text-center space-y-1">
-                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-xl shadow-xs">
-                    <i class="fa-solid fa-rotate-left"></i>
+    <div id="modal-anular-venta" role="dialog" aria-modal="true" aria-labelledby="titulo-anular-venta" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-modal rounded-3xl p-5 max-w-sm w-full space-y-4">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#fffbeb] border border-[#fde68a] text-[#b45309] flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                 </div>
-                <h4 class="font-black text-slate-900 text-base">¿Anular esta venta?</h4>
-                <p id="anular-venta-subtitulo" class="text-xs text-slate-500 font-semibold"></p>
+                <h3 id="titulo-anular-venta" class="font-bold text-[#1a201c] text-lg">¿Anular esta venta?</h3>
+                <p id="anular-venta-subtitulo" class="text-xs text-[#5a655d] font-semibold"></p>
             </div>
 
-            <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3 text-xs space-y-1.5">
-                <div class="font-black text-amber-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-boxes-stacked"></i> Reposición automática de stock:
+            <div class="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-3.5 text-xs space-y-2">
+                <div class="font-bold text-[#92400e] flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Reposición automática de stock:
                 </div>
-                <div id="anular-venta-detalle-items" class="text-slate-600 font-medium pl-1 text-[11px] space-y-0.5"></div>
-                <p class="text-[10px] text-amber-800 font-bold pt-1 border-t border-amber-200/60">
-                    * El monto se restará del total de caja y la venta quedará registrada como anulada.
+                <div id="anular-venta-detalle-items" class="text-[#434d46] font-semibold pl-1 text-xs space-y-1"></div>
+                <p class="text-xs text-[#92400e] pt-1.5 border-t border-[#fde68a]">
+                    El monto se restará de la caja y la venta quedará marcada como anulada.
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button onclick="cerrarModalAnularVenta()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all cursor-pointer">
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="cerrarModalAnularVenta()" class="min-h-[46px] btn-secondary rounded-xl text-sm cursor-pointer">
                     Cancelar
                 </button>
-                <button onclick="ejecutarAnulacionVentaConfirmada()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black active:scale-95 transition-all cursor-pointer shadow-xs">
-                    Sí, Anular Venta
+                <button type="button" onclick="ejecutarAnulacionVentaConfirmada()" class="min-h-[46px] rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white text-sm font-bold active:scale-95 transition-all cursor-pointer">
+                    Sí, anular
                 </button>
             </div>
         </div>
     </div>
 
     <!-- ================= MODAL DEL CARRITO DE COMPRA ================= -->
-    <div id="modal-carrito" class="fixed inset-0 bg-slate-950/45 backdrop-blur-md z-50 hidden flex flex-col justify-end lg:justify-center p-0 lg:p-6 transition-opacity duration-300">
-        <div class="glass-modal rounded-t-[36px] lg:rounded-[32px] p-5 sm:p-6 max-w-lg mx-auto w-full space-y-3.5 max-h-[92vh] flex flex-col shadow-2xl border border-white">
-            <div class="w-12 h-1.5 bg-slate-300/80 rounded-full mx-auto -mt-2 mb-1 lg:hidden"></div>
+    <div id="modal-carrito" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-carrito" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex flex-col justify-end lg:justify-center p-0 lg:p-6">
+        <div class="glass-modal rounded-t-[28px] lg:rounded-3xl p-5 sm:p-6 max-w-lg mx-auto w-full space-y-4 max-h-[92vh] flex flex-col">
+            <div class="w-12 h-1.5 bg-[#c8cec0] rounded-full mx-auto -mt-1 lg:hidden" aria-hidden="true"></div>
 
-            <div class="flex justify-between items-center border-b border-slate-200/60 pb-2.5">
+            <div class="flex justify-between items-center border-b border-[#ebede6] pb-3">
                 <div>
-                    <span class="text-[9px] font-black uppercase text-emerald-800 tracking-wider">Punto de Venta</span>
-                    <h3 class="font-black text-slate-900 text-lg flex items-center gap-1.5">
-                        <i class="fa-solid fa-basket-shopping text-emerald-800"></i> Cesta de Compra
+                    <span class="text-xs font-bold uppercase text-[#234d38] tracking-wider">Punto de venta</span>
+                    <h3 id="titulo-modal-carrito" class="font-bold text-[#1a201c] text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping text-[#234d38]" aria-hidden="true"></i> Cesta de compra
                     </h3>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="vaciarCarrito()" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 active:scale-90 px-2 py-1 rounded-lg">Vaciar</button>
-                    <button onclick="cerrarModalCarrito()" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-sm active:scale-90 cursor-pointer">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="vaciarCarrito()" class="min-h-[40px] text-xs font-bold text-[#b91c1c] hover:bg-[#fef2f2] px-3 py-1.5 rounded-xl cursor-pointer transition-colors">Vaciar</button>
+                    <button type="button" onclick="cerrarModalCarrito()" aria-label="Cerrar cesta" class="w-10 h-10 rounded-full bg-[#ebede6] hover:bg-[#dfe3d9] flex items-center justify-center text-[#434d46] text-base active:scale-90 cursor-pointer">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
-            <div id="carrito-lista-items" class="flex-1 overflow-y-auto space-y-2 max-h-[46vh] pr-1"></div>
+            <div id="carrito-lista-items" class="flex-1 overflow-y-auto space-y-2 max-h-[44vh] pr-1"></div>
 
-            <div class="border-t border-slate-200/60 pt-3 space-y-3 bg-white/40 p-3 rounded-2xl">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs font-black uppercase tracking-wider text-slate-500">Total a Cobrar</span>
-                    <span id="carrito-gran-total" class="text-2xl font-black text-emerald-800">S/ 0.00</span>
+            <div class="surface-muted p-4 rounded-2xl space-y-3.5">
+                <div class="flex justify-between items-baseline">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#434d46]">Total a cobrar</span>
+                    <span id="carrito-gran-total" class="text-2xl font-bold text-[#1b3a2b] tabular-nums font-display">S/ 0.00</span>
                 </div>
 
                 <div>
-                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">MÉTODO DE PAGO</label>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" onclick="seleccionarMetodoPago('Efectivo')" id="metodo-Efectivo" class="metodo-pago-btn py-2 px-1 rounded-xl text-xs font-black bg-emerald-800 text-white shadow-xs">Efectivo</button>
-                        <button type="button" onclick="seleccionarMetodoPago('Yape')" id="metodo-Yape" class="metodo-pago-btn py-2 px-1 rounded-xl text-xs font-black bg-white/80 text-slate-700 border border-slate-200">Yape / Plin</button>
-                        <button type="button" onclick="seleccionarMetodoPago('Tarjeta')" id="metodo-Tarjeta" class="metodo-pago-btn py-2 px-1 rounded-xl text-xs font-black bg-white/80 text-slate-700 border border-slate-200">Tarjeta</button>
+                    <span class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1.5">Método de pago</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="seleccionarMetodoPago('Efectivo')" id="metodo-Efectivo" class="metodo-pago-btn min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold bg-[#234d38] text-white shadow-xs cursor-pointer transition-all">Efectivo</button>
+                        <button type="button" onclick="seleccionarMetodoPago('Yape')" id="metodo-Yape" class="metodo-pago-btn min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold bg-white text-[#434d46] border border-[#c8cec0] cursor-pointer transition-all">Yape / Plin</button>
+                        <button type="button" onclick="seleccionarMetodoPago('Tarjeta')" id="metodo-Tarjeta" class="metodo-pago-btn min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold bg-white text-[#434d46] border border-[#c8cec0] cursor-pointer transition-all">Tarjeta</button>
                     </div>
                 </div>
 
-                <div id="seccion-vuelto" class="space-y-2 pt-1">
-                    <div class="grid grid-cols-2 gap-2 items-center">
+                <div id="seccion-vuelto" class="space-y-2.5 pt-1">
+                    <div class="grid grid-cols-2 gap-3 items-center">
                         <div>
-                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">PAGA CON (S/)</label>
-                            <input type="number" id="input-pago-con" step="0.5" inputmode="decimal" placeholder="0.00" oninput="calcularVuelto()" class="w-full p-2 bg-white/90 border border-slate-200 rounded-xl text-sm font-black text-slate-900 focus:outline-none">
+                            <label for="input-pago-con" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Paga con (S/)</label>
+                            <input type="number" id="input-pago-con" step="0.5" min="0" inputmode="decimal" placeholder="0.00" oninput="calcularVuelto()" class="w-full min-h-[44px] px-3 py-2 field-input rounded-xl text-base font-bold text-[#1a201c] tabular-nums">
                         </div>
                         <div class="text-right">
-                            <span class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">VUELTO</span>
-                            <span id="display-vuelto" class="text-base font-black text-emerald-700">S/ 0.00</span>
+                            <span class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Vuelto</span>
+                            <span id="display-vuelto" class="text-xl font-bold text-[#1b3a2b] tabular-nums font-display">S/ 0.00</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-                        <button type="button" onclick="ponerPagoRapido(10)" class="bg-white/80 border border-slate-200 py-1.5 rounded-lg text-xs font-black active:scale-95 cursor-pointer">S/ 10</button>
-                        <button type="button" onclick="ponerPagoRapido(20)" class="bg-white/80 border border-slate-200 py-1.5 rounded-lg text-xs font-black active:scale-95 cursor-pointer">S/ 20</button>
-                        <button type="button" onclick="ponerPagoRapido(50)" class="bg-white/80 border border-slate-200 py-1.5 rounded-lg text-xs font-black active:scale-95 cursor-pointer">S/ 50</button>
-                        <button type="button" onclick="ponerPagoRapido(100)" class="bg-white/80 border border-slate-200 py-1.5 rounded-lg text-xs font-black active:scale-95 cursor-pointer">S/ 100</button>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="ponerPagoRapido(10)" class="min-h-[42px] btn-secondary rounded-xl text-xs tabular-nums cursor-pointer">S/ 10</button>
+                        <button type="button" onclick="ponerPagoRapido(20)" class="min-h-[42px] btn-secondary rounded-xl text-xs tabular-nums cursor-pointer">S/ 20</button>
+                        <button type="button" onclick="ponerPagoRapido(50)" class="min-h-[42px] btn-secondary rounded-xl text-xs tabular-nums cursor-pointer">S/ 50</button>
+                        <button type="button" onclick="ponerPagoRapido(100)" class="min-h-[42px] btn-secondary rounded-xl text-xs tabular-nums cursor-pointer">S/ 100</button>
                     </div>
                 </div>
 
-                <button onclick="cobrarYFinalizarVenta()" id="btn-cobrar-final" class="w-full bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] text-white py-3.5 rounded-2xl font-black text-sm shadow-lg cursor-pointer flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-circle-check"></i> Finalizar Venta y Registrar
+                <button type="button" onclick="cobrarYFinalizarVenta()" id="btn-cobrar-final" class="w-full min-h-[52px] btn-primary py-3.5 rounded-2xl text-base cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Finalizar venta y cobrar
                 </button>
             </div>
         </div>
     </div>
 
     <!-- ================= MODAL VENTA LIBRE / MANUAL ================= -->
-    <div id="modal-venta-manual" class="fixed inset-0 bg-slate-950/45 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-modal rounded-3xl p-5 max-w-xs w-full space-y-3.5 border border-white shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-200/50 pb-2">
-                <h4 class="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-scale-balanced text-emerald-800"></i> Venta Libre / Varios
-                </h4>
-                <button onclick="cerrarModalVentaManual()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xs cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
+    <div id="modal-venta-manual" role="dialog" aria-modal="true" aria-labelledby="titulo-venta-manual" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-modal rounded-3xl p-5 max-w-sm w-full space-y-4">
+            <div class="flex justify-between items-center border-b border-[#ebede6] pb-3">
+                <h3 id="titulo-venta-manual" class="font-bold text-[#1a201c] text-base flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-[#234d38]" aria-hidden="true"></i> Venta libre / varios
+                </h3>
+                <button type="button" onclick="cerrarModalVentaManual()" aria-label="Cerrar venta libre" class="w-9 h-9 rounded-full bg-[#ebede6] hover:bg-[#dfe3d9] flex items-center justify-center text-[#434d46] text-sm cursor-pointer">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
-            <form onsubmit="agregarItemManualAlCarrito(event)" class="space-y-2.5">
+            <form onsubmit="agregarItemManualAlCarrito(event)" class="space-y-3.5">
                 <div>
-                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">DESCRIPCIÓN</label>
-                    <input type="text" id="manual-nombre" required placeholder="Ej: 5 Panes, Bolsa, Ropa s/código" class="w-full p-2 bg-white/80 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none">
+                    <label for="manual-nombre" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Descripción</label>
+                    <input type="text" id="manual-nombre" required placeholder="Ej: 5 Panes, Bolsa, Ropa s/código" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-semibold">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">PRECIO TOTAL (S/)</label>
-                        <input type="number" step="0.10" id="manual-precio" inputmode="decimal" required placeholder="0.00" class="w-full p-2 bg-white/80 border border-slate-200 rounded-xl text-xs font-black text-emerald-800 focus:outline-none">
+                        <label for="manual-precio" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Precio (S/)</label>
+                        <input type="number" step="0.10" min="0" id="manual-precio" inputmode="decimal" required placeholder="0.00" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold text-[#1b3a2b] tabular-nums">
                     </div>
                     <div>
-                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">CANTIDAD</label>
-                        <input type="number" id="manual-cantidad" value="1" min="1" class="w-full p-2 bg-white/80 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none">
+                        <label for="manual-cantidad" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Cantidad</label>
+                        <input type="number" id="manual-cantidad" value="1" min="1" inputmode="numeric" class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold tabular-nums">
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl font-black text-xs shadow-md mt-1 cursor-pointer active:scale-95">
-                    Añadir a la Cesta
+                <button type="submit" class="w-full min-h-[48px] btn-primary py-3 rounded-2xl text-sm cursor-pointer">
+                    Añadir a la cesta
                 </button>
             </form>
         </div>
     </div>
 
     <!-- ================= MODAL VOUCHER DIGITAL COMPARTIBLE ================= -->
-    <div id="modal-ticket" class="fixed inset-0 bg-slate-950/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="glass-modal rounded-[28px] sm:rounded-[32px] p-5 sm:p-6 max-w-sm w-full space-y-4 border border-white shadow-2xl relative my-auto">
-            
+    <div id="modal-ticket" role="dialog" aria-modal="true" aria-label="Comprobante de venta" class="fixed inset-0 bg-[#13291e]/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-modal rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative my-auto">
+
             <!-- Contenedor exacto para captura en imagen PNG (Tipografía y espaciado optimizados para evitar recortes) -->
-            <div id="ticket-card-exportable" class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4 shadow-sm" style="font-family: Arial, Helvetica, sans-serif !important; letter-spacing: 0px !important;">
+            <div id="ticket-card-exportable" class="bg-white rounded-2xl p-6 border border-[#dfe3d9] space-y-4 shadow-xs" style="font-family: Arial, Helvetica, sans-serif !important; letter-spacing: 0px !important;">
                 <div class="text-center space-y-1.5 pb-1">
-                    <div id="ticket-badge-icono" class="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center mx-auto text-xl shadow-inner border border-emerald-500/20">
-                        <i class="fa-solid fa-circle-check"></i>
+                    <div id="ticket-badge-icono" class="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-700 flex items-center justify-center mx-auto text-xl border border-emerald-500/20">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                     </div>
-                    <span id="ticket-badge-estado" class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3 py-1 rounded-full">¡Venta Exitosa!</span>
-                    <div id="ticket-gran-monto" class="text-3xl font-extrabold text-slate-900 tracking-normal pt-1 pb-0.5" style="line-height: 1.35;">S/ 0.00</div>
+                    <span id="ticket-badge-estado" class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">¡Venta Exitosa!</span>
+                    <div id="ticket-gran-monto" class="text-3xl font-extrabold text-slate-900 tracking-normal pt-1 pb-0.5 tabular-nums" style="line-height: 1.35;">S/ 0.00</div>
                     <p class="text-xs font-bold text-slate-700 tracking-normal m-0 p-0">Bodega & Ropa</p>
-                    <p id="ticket-subtitulo-fecha" class="text-[10px] font-semibold text-slate-400 m-0 p-0"></p>
+                    <p id="ticket-subtitulo-fecha" class="text-[11px] font-semibold text-slate-500 m-0 p-0"></p>
                 </div>
 
-                <div id="ticket-cuerpo" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5 text-xs"></div>
+                <div id="ticket-cuerpo" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 text-xs"></div>
             </div>
 
-            <div class="space-y-2 pt-1">
-                <button id="btn-compartir-voucher" onclick="compartirTicketComoImagen()" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md">
-                    <i class="fa-brands fa-whatsapp text-base"></i> Enviar Voucher a WhatsApp (Imagen)
+            <div class="space-y-2.5 pt-1">
+                <button type="button" id="btn-compartir-voucher" onclick="compartirTicketComoImagen()" class="w-full min-h-[48px] btn-primary py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i> Enviar voucher por WhatsApp
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="descargarTicketImagen()" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-download text-emerald-700"></i> Guardar Imagen
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="descargarTicketImagen()" class="min-h-[44px] btn-secondary py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-download text-[#234d38]" aria-hidden="true"></i> Guardar PNG
                     </button>
-                    <button onclick="cerrarModalTicket()" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black active:scale-95 transition-all cursor-pointer">
+                    <button type="button" onclick="cerrarModalTicket()" class="min-h-[44px] rounded-xl bg-[#1a201c] hover:bg-[#2c352f] text-white text-xs font-bold active:scale-95 transition-all cursor-pointer">
                         Listo
                     </button>
                 </div>
@@ -600,190 +630,186 @@
     </div>
 
     <!-- ================= MODAL DE EDICIÓN ================= -->
-    <div id="modal-edicion" class="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 hidden flex flex-col justify-end lg:justify-center p-0 lg:p-6 transition-opacity duration-300">
-        <div class="glass-modal rounded-t-[36px] lg:rounded-[32px] p-6 max-w-lg mx-auto w-full space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-white">
-            <div class="w-12 h-1.5 bg-slate-300/80 rounded-full mx-auto -mt-2 mb-2 lg:hidden"></div>
-            
-            <div class="flex justify-between items-center border-b border-slate-200/60 pb-3">
-                <div>
-                    <span class="text-[9px] font-black uppercase text-slate-400 tracking-wider">Edición de Catálogo</span>
-                    <h3 id="edit-titulo" class="font-black text-slate-900 text-lg">Modificar Producto</h3>
+    <div id="modal-edicion" role="dialog" aria-modal="true" aria-labelledby="edit-titulo" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex flex-col justify-end lg:justify-center p-0 lg:p-6">
+        <div class="glass-modal rounded-t-[28px] lg:rounded-3xl p-5 sm:p-6 max-w-lg mx-auto w-full space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#c8cec0] rounded-full mx-auto -mt-1 lg:hidden" aria-hidden="true"></div>
+
+            <div class="flex justify-between items-center border-b border-[#ebede6] pb-3 gap-2">
+                <div class="min-w-0">
+                    <span class="text-xs font-bold uppercase text-[#5a655d] tracking-wider">Edición de catálogo</span>
+                    <h3 id="edit-titulo" class="font-bold text-[#1a201c] text-lg truncate">Modificar producto</h3>
                 </div>
-                <button onclick="cerrarModalEdicion()" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-sm active:scale-90 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" onclick="cerrarModalEdicion()" aria-label="Cerrar edición" class="w-10 h-10 rounded-full bg-[#ebede6] hover:bg-[#dfe3d9] flex items-center justify-center text-[#434d46] text-base active:scale-90 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
 
-            <div class="space-y-1.5">
-                <span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">SUMAR STOCK RÁPIDO (FARDOS)</span>
+            <div class="space-y-2">
+                <span class="text-xs font-bold text-[#434d46] uppercase tracking-wider block">Sumar stock rápido (fardos)</span>
                 <div class="grid grid-cols-4 gap-2">
-                    <button onclick="ajustarStockDesdeEdicion(1)" class="bg-white/80 border border-slate-200 py-2.5 rounded-xl text-xs font-black active:scale-95 shadow-sm cursor-pointer">+1</button>
-                    <button onclick="ajustarStockDesdeEdicion(6)" class="bg-white/80 border border-slate-200 py-2.5 rounded-xl text-xs font-black active:scale-95 shadow-sm cursor-pointer">+6</button>
-                    <button onclick="ajustarStockDesdeEdicion(12)" class="bg-white/80 border border-slate-200 py-2.5 rounded-xl text-xs font-black active:scale-95 shadow-sm cursor-pointer">+12</button>
-                    <button onclick="ajustarStockDesdeEdicion(24)" class="bg-white/80 border border-slate-200 py-2.5 rounded-xl text-xs font-black active:scale-95 shadow-sm cursor-pointer">+24</button>
+                    <button type="button" onclick="ajustarStockDesdeEdicion(1)" class="min-h-[44px] btn-secondary rounded-xl text-sm tabular-nums cursor-pointer">+1</button>
+                    <button type="button" onclick="ajustarStockDesdeEdicion(6)" class="min-h-[44px] btn-secondary rounded-xl text-sm tabular-nums cursor-pointer">+6</button>
+                    <button type="button" onclick="ajustarStockDesdeEdicion(12)" class="min-h-[44px] btn-secondary rounded-xl text-sm tabular-nums cursor-pointer">+12</button>
+                    <button type="button" onclick="ajustarStockDesdeEdicion(24)" class="min-h-[44px] btn-secondary rounded-xl text-sm tabular-nums cursor-pointer">+24</button>
                 </div>
             </div>
 
-            <form onsubmit="guardarCambiosEdicion(event)" class="space-y-3">
+            <form onsubmit="guardarCambiosEdicion(event)" class="space-y-3.5">
                 <input type="hidden" id="edit-codigo">
-                <div class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 rounded-2xl">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-emerald-700 text-xs"></i>
-                        <span class="text-[11px] font-black text-emerald-900">Modo Mamá (Solo Precio y Stock)</span>
+                <div class="flex items-center justify-between gap-2 bg-[#f3f9f5] border border-[#c3dfd0] px-3.5 py-2.5 rounded-2xl">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-shield-halved text-[#234d38] text-sm shrink-0" aria-hidden="true"></i>
+                        <span class="text-xs font-bold text-[#1b3a2b] truncate">Modo Mamá (solo precio y stock)</span>
                     </div>
-                    <button type="button" id="btn-toggle-modo-mama" onclick="toggleModoMama()" class="text-[10px] font-black px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 shadow-xs active:scale-95 transition-all cursor-pointer">
+                    <button type="button" id="btn-toggle-modo-mama" onclick="toggleModoMama()" class="min-h-[36px] text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#c3dfd0] text-[#1b3a2b] active:scale-95 transition-all cursor-pointer shrink-0">
                         Desbloquear todo
                     </button>
                 </div>
+
                 <div id="edit-grupo-nombre">
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">NOMBRE</label>
-                    <input type="text" id="edit-nombre" required class="w-full p-3 bg-white/70 border border-slate-200/80 rounded-2xl text-sm font-semibold focus:outline-none">
+                    <label for="edit-nombre" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Nombre</label>
+                    <input type="text" id="edit-nombre" required class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-semibold">
                 </div>
+
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">PRECIO VENTA (S/)</label>
-                        <input type="number" step="0.10" id="edit-precio" inputmode="decimal" required class="w-full p-3 bg-white/70 border border-slate-200/80 rounded-2xl text-sm font-black text-emerald-700 focus:outline-none">
+                        <label for="edit-precio" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Precio venta (S/)</label>
+                        <input type="number" step="0.10" min="0" id="edit-precio" inputmode="decimal" required class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold text-[#1b3a2b] tabular-nums">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">STOCK TOTAL</label>
-                        <input type="number" id="edit-stock" inputmode="numeric" pattern="[0-9]*" required class="w-full p-3 bg-white/70 border border-slate-200/80 rounded-2xl text-sm font-black focus:outline-none">
+                        <label for="edit-stock" class="block text-xs font-bold text-[#434d46] uppercase tracking-wider mb-1">Stock total</label>
+                        <input type="number" min="0" id="edit-stock" inputmode="numeric" pattern="[0-9]*" required class="w-full min-h-[46px] px-3.5 py-2.5 field-input rounded-xl text-base sm:text-sm font-bold tabular-nums">
                     </div>
                 </div>
 
-                <div id="edit-grupo-foto" class="bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl space-y-2">
-                    <span class="block text-[9px] font-black uppercase text-slate-500 tracking-wider">Fotografía</span>
-                    <div class="flex items-center gap-2.5">
-                        <label class="flex-1 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-                            <i class="fa-solid fa-camera text-emerald-700 text-sm"></i>
-                            <span id="label-editar-foto">Cambiar Foto con Cámara</span>
+                <div id="edit-grupo-foto" class="surface-muted p-3.5 rounded-2xl space-y-2.5">
+                    <span class="block text-xs font-bold uppercase text-[#434d46] tracking-wider">Fotografía</span>
+                    <div class="flex items-center gap-3">
+                        <label for="input-edit-foto-camara" class="flex-1 min-h-[46px] btn-secondary py-2.5 px-3.5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-camera text-[#234d38] text-base" aria-hidden="true"></i>
+                            <span id="label-editar-foto">Cambiar foto con cámara</span>
                             <input type="file" id="input-edit-foto-camara" accept="image/*" capture="environment" onchange="capturarFotoEdicion(event)" class="hidden">
                         </label>
-                        <div id="preview-edit-foto-container" class="relative flex-shrink-0">
-                            <img id="preview-edit-foto-img" src="" class="w-11 h-11 object-cover rounded-xl border border-white shadow-sm ring-1 ring-black/5" onerror="this.parentElement.classList.add('hidden')">
-                            <button type="button" onclick="quitarFotoEdicion()" class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-rose-500 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[9px] shadow-sm cursor-pointer transition-transform active:scale-90">
-                                <i class="fa-solid fa-xmark"></i>
+                        <div id="preview-edit-foto-container" class="relative shrink-0">
+                            <img id="preview-edit-foto-img" src="" alt="Foto actual del producto" class="w-12 h-12 object-cover rounded-xl border border-[#c8cec0]" onerror="this.parentElement.classList.add('hidden')">
+                            <button type="button" onclick="quitarFotoEdicion()" aria-label="Quitar foto" class="absolute -top-2 -right-2 w-6 h-6 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-full flex items-center justify-center text-xs shadow-sm cursor-pointer active:scale-90">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 active:scale-[0.98] text-white py-3.5 rounded-2xl font-black text-sm shadow-lg cursor-pointer">
-                    Guardar Cambios en Sheets
+                <button type="submit" class="w-full min-h-[50px] btn-primary py-3.5 rounded-2xl text-base cursor-pointer">
+                    Guardar cambios en Sheets
                 </button>
 
-                <button id="edit-btn-eliminar" type="button" onclick="confirmarEliminarProductoModal()" class="w-full bg-red-50 hover:bg-red-100 active:scale-[0.98] text-red-600 border border-red-200/80 py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2 mt-2 cursor-pointer">
-                    <i class="fa-solid fa-trash-can"></i> Eliminar Producto Permanentemente
+                <button id="edit-btn-eliminar" type="button" onclick="confirmarEliminarProductoModal()" class="w-full min-h-[46px] btn-danger-soft py-3 rounded-2xl text-xs flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar producto permanentemente
                 </button>
             </form>
         </div>
     </div>
 
     <!-- Modal Eliminar Producto -->
-    <div id="modal-confirmar-eliminar" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-modal rounded-3xl p-5 max-w-xs w-full text-center space-y-3 border border-white shadow-2xl">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl shadow-xs">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+    <div id="modal-confirmar-eliminar" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar-eliminar" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-modal rounded-3xl p-5 max-w-xs w-full text-center space-y-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             </div>
-            <h4 class="font-black text-slate-900 text-base">¿Eliminar producto?</h4>
-            <p id="confirmar-eliminar-nombre" class="text-xs text-slate-500 font-semibold truncate">Esta acción quitará el producto del inventario.</p>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button onclick="cerrarConfirmarEliminar()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all">Cancelar</button>
-                <button onclick="ejecutarEliminacionConfirmada()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black active:scale-95 transition-all">Eliminar</button>
+            <h3 id="titulo-confirmar-eliminar" class="font-bold text-[#1a201c] text-base">¿Eliminar producto?</h3>
+            <p id="confirmar-eliminar-nombre" class="text-xs text-[#5a655d] font-semibold truncate">Esta acción quitará el producto del inventario.</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="cerrarConfirmarEliminar()" class="min-h-[44px] btn-secondary rounded-xl text-sm cursor-pointer">Cancelar</button>
+                <button type="button" onclick="ejecutarEliminacionConfirmada()" class="min-h-[44px] rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white text-sm font-bold active:scale-95 transition-all cursor-pointer">Eliminar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Confirmar Reinicio de Caja -->
-    <div id="modal-confirmar-reinicio-caja" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-modal rounded-3xl p-5 max-w-xs w-full text-center space-y-3 border border-white shadow-2xl">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl shadow-xs">
-                <i class="fa-solid fa-arrows-rotate"></i>
+    <div id="modal-confirmar-reinicio-caja" role="dialog" aria-modal="true" aria-labelledby="titulo-reinicio-caja" class="fixed inset-0 bg-[#13291e]/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-modal rounded-3xl p-5 max-w-xs w-full text-center space-y-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
             </div>
-            <h4 class="font-black text-slate-900 text-base">¿Reiniciar caja de hoy?</h4>
-            <p class="text-xs text-slate-500 font-semibold">Se reiniciará el balance en la app. Las ventas en Sheets continuarán guardadas.</p>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button onclick="cerrarModalConfirmarReinicioCaja()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all">Cancelar</button>
-                <button onclick="ejecutarReinicioCajaConfirmado()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black active:scale-95 transition-all">Reiniciar</button>
+            <h3 id="titulo-reinicio-caja" class="font-bold text-[#1a201c] text-base">¿Reiniciar caja de hoy?</h3>
+            <p class="text-xs text-[#5a655d] font-semibold">Se reiniciará el balance en esta pantalla. Las ventas en Sheets seguirán guardadas.</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="cerrarModalConfirmarReinicioCaja()" class="min-h-[44px] btn-secondary rounded-xl text-sm cursor-pointer">Cancelar</button>
+                <button type="button" onclick="ejecutarReinicioCajaConfirmado()" class="min-h-[44px] rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white text-sm font-bold active:scale-95 transition-all cursor-pointer">Reiniciar</button>
             </div>
         </div>
     </div>
 
-    <!-- ================= MODAL ESCÁNER CINEMATOGRÁFICO ================= -->
-    <div id="modal-scanner" class="fixed inset-0 bg-black/95 backdrop-blur-2xl z-50 hidden flex flex-col justify-between p-6">
+    <!-- ================= MODAL ESCÁNER ÓPTICO ================= -->
+    <div id="modal-scanner" role="dialog" aria-modal="true" aria-labelledby="titulo-scanner" class="fixed inset-0 bg-[#0d1410]/95 z-50 hidden flex flex-col justify-between p-5 sm:p-6">
         <div class="flex justify-between items-center text-white safe-modal-top z-10 max-w-md mx-auto w-full">
             <div>
-                <span class="text-[10px] font-black tracking-widest uppercase text-emerald-400">Escáner Óptico Pro</span>
-                <h3 class="font-black text-lg text-white">Centra el código</h3>
+                <span class="text-xs font-bold tracking-wider uppercase text-emerald-400">Escáner óptico</span>
+                <h3 id="titulo-scanner" class="font-bold text-lg text-white">Centra el código de barras</h3>
             </div>
-            
+
             <div class="flex items-center gap-2">
-                <button id="btn-zoom" onclick="toggleZoom()" class="w-10 h-10 bg-white/15 active:bg-white/30 rounded-full flex items-center justify-center text-white text-xs font-black border border-white/20 transition-all cursor-pointer" title="Cambiar Zoom">
+                <button type="button" id="btn-zoom" onclick="toggleZoom()" aria-label="Cambiar zoom" class="w-11 h-11 bg-white/15 hover:bg-white/25 active:scale-95 rounded-full flex items-center justify-center text-white text-xs font-bold border border-white/25 transition-all cursor-pointer" title="Cambiar Zoom">
                     1x
                 </button>
-                <button id="btn-torch" onclick="toggleFlashlight()" class="w-10 h-10 bg-white/15 active:bg-white/30 rounded-full flex items-center justify-center text-white text-sm border border-white/20 transition-all cursor-pointer" title="Linterna">
-                    <i id="torch-icon" class="fa-solid fa-bolt"></i>
+                <button type="button" id="btn-torch" onclick="toggleFlashlight()" aria-label="Activar o desactivar linterna" class="w-11 h-11 bg-white/15 hover:bg-white/25 active:scale-95 rounded-full flex items-center justify-center text-white text-sm border border-white/25 transition-all cursor-pointer" title="Linterna">
+                    <i id="torch-icon" class="fa-solid fa-bolt" aria-hidden="true"></i>
                 </button>
-                <button onclick="cerrarCamara()" class="w-10 h-10 bg-white/15 active:bg-white/30 rounded-full flex items-center justify-center text-white text-base border border-white/20 transition-all cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" onclick="cerrarCamara()" aria-label="Cerrar escáner" class="w-11 h-11 bg-white/15 hover:bg-white/25 active:scale-95 rounded-full flex items-center justify-center text-white text-base border border-white/25 transition-all cursor-pointer">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
         <div class="w-full max-w-xs mx-auto my-auto relative">
-            <div id="scanner-view" class="w-full aspect-square bg-slate-900/90 rounded-3xl overflow-hidden border border-white/20 shadow-2xl relative"></div>
-            <div class="absolute inset-5 pointer-events-none flex flex-col justify-between p-1">
+            <div id="scanner-view" class="w-full aspect-square bg-[#15201a] rounded-3xl overflow-hidden border border-white/25 shadow-2xl relative"></div>
+            <div class="absolute inset-5 pointer-events-none flex flex-col justify-between p-1" aria-hidden="true">
                 <div class="flex justify-between">
-                    <div class="w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl shadow-sm"></div>
-                    <div class="w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl shadow-sm"></div>
+                    <div class="w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
+                    <div class="w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
                 </div>
                 <div class="w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#ef4444] scan-laser-line rounded-full"></div>
                 <div class="flex justify-between">
-                    <div class="w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl shadow-sm"></div>
-                    <div class="w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-tr-xl shadow-sm"></div>
+                    <div class="w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl"></div>
+                    <div class="w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl"></div>
                 </div>
             </div>
         </div>
 
-        <div class="text-center text-white/60 text-xs font-semibold pb-4 space-y-0.5">
-            <div>Lectura ultra-rápida de códigos de barra</div>
-            <div class="text-[10px] text-white/40">Usa <b>2x</b> para frascos o activa la <b>linterna</b></div>
+        <div class="text-center text-white/80 text-xs font-semibold pb-4 space-y-1">
+            <div>Lectura rápida de códigos de barra</div>
+            <div class="text-xs text-white/60">Usa <b>2x</b> para códigos pequeños o activa la <b>linterna</b></div>
         </div>
     </div>
 
-    <!-- ================= DOCK FLOTANTE INFERIOR ================= -->
-    <nav class="md:hidden fixed safe-bottom-dock left-3.5 right-3.5 max-w-sm mx-auto z-40 flex items-center gap-2">
-        <div class="flex-1 glass-dock rounded-[24px] p-1.5 flex items-center justify-between border border-white/95 shadow-2xl backdrop-blur-3xl">
-            <!-- Pestaña 1: Consultar / POS -->
-            <button onclick="cambiarTab('verificar')" id="btn-tab-verificar" class="flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-emerald-800 bg-emerald-100/90 rounded-[18px] transition-all duration-200 font-black shadow-xs cursor-pointer">
-                <i class="fa-solid fa-receipt text-sm"></i>
-                <span class="text-[9px] font-bold tracking-tight">Venta</span>
+    <!-- ================= DOCK FLOTANTE INFERIOR (MÓVIL) ================= -->
+    <nav aria-label="Navegación móvil" class="md:hidden fixed safe-bottom-dock left-3 right-3 max-w-md mx-auto z-40 flex items-center gap-2">
+        <div class="flex-1 glass-dock rounded-2xl p-1.5 flex items-center justify-between gap-1">
+            <button type="button" onclick="cambiarTab('verificar')" id="btn-tab-verificar" aria-current="page" class="flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#1b3a2b] bg-[#e6f2eb] rounded-xl transition-all duration-200 font-bold cursor-pointer">
+                <i class="fa-solid fa-receipt text-base" aria-hidden="true"></i>
+                <span class="text-[11px] font-bold leading-none">Venta</span>
             </button>
 
-            <!-- Pestaña 2: Catálogo Completo -->
-            <button onclick="cambiarTab('inventario')" id="btn-tab-inventario" class="flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 rounded-[18px] transition-all duration-200 font-bold cursor-pointer">
-                <i class="fa-solid fa-boxes-stacked text-sm"></i>
-                <span class="text-[9px] font-bold tracking-tight">Catálogo</span>
+            <button type="button" onclick="cambiarTab('inventario')" id="btn-tab-inventario" class="flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#5a655d] hover:text-[#1a201c] rounded-xl transition-all duration-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-boxes-stacked text-base" aria-hidden="true"></i>
+                <span class="text-[11px] font-semibold leading-none">Catálogo</span>
             </button>
 
-            <!-- Pestaña 3: Caja -->
-            <button onclick="cambiarTab('caja')" id="btn-tab-caja" class="flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 rounded-[18px] transition-all duration-200 font-bold cursor-pointer">
-                <i class="fa-solid fa-cash-register text-sm"></i>
-                <span class="text-[9px] font-bold tracking-tight">Caja</span>
+            <button type="button" onclick="cambiarTab('caja')" id="btn-tab-caja" class="flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#5a655d] hover:text-[#1a201c] rounded-xl transition-all duration-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-cash-register text-base" aria-hidden="true"></i>
+                <span class="text-[11px] font-semibold leading-none">Caja</span>
             </button>
 
-            <!-- Pestaña 4: Registrar Producto -->
-            <button onclick="cambiarTab('registro')" id="btn-tab-registro" class="flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 rounded-[18px] transition-all duration-200 font-bold cursor-pointer">
-                <i class="fa-solid fa-plus text-sm"></i>
-                <span class="text-[9px] font-bold tracking-tight">Nuevo</span>
+            <button type="button" onclick="cambiarTab('registro')" id="btn-tab-registro" class="flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#5a655d] hover:text-[#1a201c] rounded-xl transition-all duration-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-plus text-base" aria-hidden="true"></i>
+                <span class="text-[11px] font-semibold leading-none">Nuevo</span>
             </button>
         </div>
 
-        <!-- Botón Escáner Cápsula -->
-        <button onclick="ejecutarEscaneoMenu()" id="btn-scanner-action" class="h-[52px] px-3.5 rounded-[24px] bg-[#222722] text-white shadow-xl flex items-center justify-center gap-2 border border-white/20 active:scale-95 transition-all cursor-pointer backdrop-blur-2xl" title="Escanear Código">
-            <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs">
-                <i class="fa-solid fa-barcode"></i>
-            </div>
-            <span class="text-[11px] font-bold tracking-tight pr-0.5">Escanear</span>
+        <!-- Botón Escáner Táctil -->
+        <button type="button" onclick="ejecutarEscaneoMenu()" id="btn-scanner-action" class="h-[60px] px-4 rounded-2xl btn-primary flex items-center justify-center gap-2 cursor-pointer shrink-0" aria-label="Escanear código de barras" title="Escanear Código">
+            <i class="fa-solid fa-barcode text-base text-[#b7dec9]" aria-hidden="true"></i>
+            <span class="text-xs font-bold tracking-tight">Escanear</span>
         </button>
     </nav>
 

@@ -42,12 +42,24 @@ function cambiarTab(tab) {
 
         if (t === tab) {
             if (vista) vista.classList.remove('hidden');
-            if (btnM) btnM.className = 'flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-emerald-800 bg-emerald-100/90 rounded-[18px] transition-all duration-200 font-black shadow-xs cursor-pointer';
-            if (btnD) btnD.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black transition-all bg-white shadow-xs text-emerald-800 flex items-center gap-1.5 cursor-pointer';
+            if (btnM) {
+                btnM.className = 'flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#1b3a2b] bg-[#e6f2eb] rounded-xl transition-all duration-200 font-bold cursor-pointer';
+                btnM.setAttribute('aria-current', 'page');
+            }
+            if (btnD) {
+                btnD.className = 'min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all bg-white shadow-xs text-[#1b3a2b] flex items-center gap-2 cursor-pointer';
+                btnD.setAttribute('aria-current', 'page');
+            }
         } else {
             if (vista) vista.classList.add('hidden');
-            if (btnM) btnM.className = 'flex-1 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 rounded-[18px] transition-all duration-200 font-bold cursor-pointer';
-            if (btnD) btnD.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer';
+            if (btnM) {
+                btnM.className = 'flex-1 min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 text-[#5a655d] hover:text-[#1a201c] rounded-xl transition-all duration-200 font-semibold cursor-pointer';
+                btnM.removeAttribute('aria-current');
+            }
+            if (btnD) {
+                btnD.className = 'min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-[#434d46] hover:text-[#1a201c] hover:bg-white/60 flex items-center gap-2 cursor-pointer';
+                btnD.removeAttribute('aria-current');
+            }
         }
     });
 
@@ -68,24 +80,48 @@ function filtrarPocoStock() {
 
     const keys = Object.keys(inventario).filter(k => inventario[k].stock <= (inventario[k].stockMin || 2));
     if (!keys.length) {
-        listaM.innerHTML = `<p class="text-center text-xs text-slate-400 py-12 font-medium">¡Excelente! No hay productos con stock bajo.</p>`;
+        const msg = `<div class="text-center py-12 px-4 text-[#5a655d]"><p class="text-sm font-bold text-[#1a201c]">¡Todo en orden!</p><p class="text-xs mt-1">No hay productos con stock bajo en este momento.</p></div>`;
+        listaM.innerHTML = msg;
+        listaD.innerHTML = `<tr><td colspan="8">${msg}</td></tr>`;
         return;
     }
 
+    const rowsM = [];
+    const rowsD = [];
     keys.forEach(cod => {
         const item = inventario[cod];
-        listaM.innerHTML += `
-            <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 border border-rose-200">
-                <div class="flex-1 min-w-0 cursor-pointer" onclick="mostrarDetallesProducto('${cod}'); cambiarTab('verificar')">
-                    <h4 class="font-black text-slate-900 text-sm truncate">${item.nombre}</h4>
-                    <span class="text-xs font-black text-rose-600">Stock Crítico: ${item.stock} un.</span>
-                </div>
-                <button onclick="abrirModalEdicion('${cod}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+        const codAttr = escaparJsAttr(cod);
+        const codHtml = escaparHtml(cod);
+        const nomHtml = escaparHtml(item.nombre);
+        const catHtml = escaparHtml(item.categoria);
+        const fotoHtml = item.foto ? escaparHtml(item.foto) : '';
+
+        rowsM.push(`
+            <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 border border-[#fecaca] bg-[#fef2f2]/40">
+                <button type="button" class="flex-1 min-w-0 text-left cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">
+                    <span class="block font-bold text-[#1a201c] text-sm truncate">${nomHtml}</span>
+                    <span class="block text-xs font-bold text-[#b91c1c] tabular-nums mt-0.5">Stock crítico: ${item.stock} un.</span>
+                </button>
+                <button type="button" onclick="abrirModalEdicion('${codAttr}')" class="min-h-[42px] px-4 py-2 rounded-xl btn-primary text-xs cursor-pointer shrink-0">
                     Reponer
                 </button>
-            </div>`;
+            </div>`);
+
+        rowsD.push(`
+            <tr class="bg-[#fef2f2]/35 hover:bg-[#fef2f2]/70 transition-colors">
+                <td class="p-3.5">${fotoHtml ? `<img src="${fotoHtml}" alt="" class="w-10 h-10 rounded-xl object-cover border border-[#dfe3d9]" onerror="this.style.display='none'">` : '<div class="w-10 h-10 rounded-xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center text-[#5a655d]"><i class="fa-solid fa-box text-xs" aria-hidden="true"></i></div>'}</td>
+                <td class="p-3.5 font-mono font-semibold text-xs text-[#5a655d]">${codHtml}</td>
+                <td class="p-3.5 text-xs font-bold text-[#1b3a2b]"><span class="bg-[#e6f2eb] border border-[#c3dfd0] px-2.5 py-1 rounded-lg">${catHtml}</span></td>
+                <td class="p-3.5 font-bold text-[#1a201c] hover:text-[#234d38] cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">${nomHtml}</td>
+                <td class="p-3.5 text-right font-semibold text-[#5a655d] tabular-nums">S/ ${Number(item.precioCosto || 0).toFixed(2)}</td>
+                <td class="p-3.5 text-right font-bold text-[#1b3a2b] tabular-nums">S/ ${Number(item.precio || 0).toFixed(2)}</td>
+                <td class="p-3.5 text-right"><span class="text-xs px-2.5 py-1 rounded-lg bg-[#fee2e2] text-[#b91c1c] font-bold tabular-nums">${item.stock} un.</span></td>
+                <td class="p-3.5 text-center"><button type="button" onclick="abrirModalEdicion('${codAttr}')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl btn-primary text-xs cursor-pointer">Reponer</button></td>
+            </tr>`);
     });
-    mostrarToast("Filtrando: Pocas unidades", "fa-triangle-exclamation", "text-rose-500");
+    listaM.innerHTML = rowsM.join('');
+    listaD.innerHTML = rowsD.join('');
+    mostrarToast("Filtrando: Pocas unidades", "fa-triangle-exclamation", "text-rose-600");
 }
 
 async function sumarStockDirecto(cantidad) {
@@ -283,9 +319,19 @@ function renderizarInventario() {
 
     const keys = Object.keys(inventario);
     if (keys.length === 0) {
-        const emptyMsg = `<p class="text-center text-xs text-slate-400 py-12 font-medium">Inventario vacío. Sincroniza desde Sheets.</p>`;
+        const emptyMsg = `
+            <div class="text-center py-12 px-4">
+                <div class="w-12 h-12 rounded-2xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center mx-auto mb-2.5 text-[#5a655d] text-xl">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                </div>
+                <p class="text-sm font-bold text-[#1a201c]">Catálogo vacío</p>
+                <p class="text-xs text-[#5a655d] mt-1">Sincroniza con Google Sheets o registra tu primer producto.</p>
+                <button type="button" onclick="cambiarTab('registro')" class="mt-4 min-h-[42px] px-4 py-2 rounded-xl btn-primary text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar producto
+                </button>
+            </div>`;
         listaM.innerHTML = emptyMsg;
-        listaD.innerHTML = `<tr><td colspan="8" class="text-center py-12 text-slate-400 text-xs">${emptyMsg}</td></tr>`;
+        listaD.innerHTML = `<tr><td colspan="8">${emptyMsg}</td></tr>`;
         return;
     }
 
@@ -298,7 +344,7 @@ function renderizarInventario() {
         const coincideCat = filtroCat === 'TODOS' || normalizarTexto(item.categoria) === normalizarTexto(filtroCat);
 
         if (coincideTexto && coincideCat) {
-            const badgeClass = item.stock <= item.stockMin ? 'bg-rose-500/15 text-rose-600 font-black' : 'bg-slate-100 text-slate-700 font-bold';
+            const badgeClass = item.stock <= item.stockMin ? 'bg-[#fee2e2] text-[#b91c1c] font-bold' : 'bg-[#f4f5f0] text-[#1a201c] font-bold border border-[#dfe3d9]';
             const codAttr = escaparJsAttr(cod);
             const codHtml = escaparHtml(cod);
             const nomHtml = escaparHtml(item.nombre);
@@ -306,56 +352,56 @@ function renderizarInventario() {
             const fotoHtml = item.foto ? escaparHtml(item.foto) : '';
 
             rowsM.push(`
-                <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 active:scale-[0.99] transition-transform">
-                    ${fotoHtml ? `<img src="${fotoHtml}" class="w-12 h-12 rounded-xl object-cover border border-white/80 shadow-sm" onerror="this.style.display='none'">` : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300 text-sm"><i class="fa-solid fa-box"></i></div>'}
+                <div class="glass-card p-3 rounded-2xl flex items-center justify-between gap-3">
+                    ${fotoHtml ? `<img src="${fotoHtml}" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#dfe3d9] shrink-0" onerror="this.style.display='none'">` : '<div class="w-12 h-12 rounded-xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center text-[#5a655d] text-sm shrink-0"><i class="fa-solid fa-box" aria-hidden="true"></i></div>'}
                     
-                    <div class="flex-1 min-w-0 cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">
-                        <h4 class="font-black text-slate-900 text-sm truncate">${nomHtml}</h4>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-[10px] font-mono text-slate-400 font-bold">${codHtml}</span>
-                            <span class="text-xs font-black text-emerald-700">S/ ${Number(item.precio || 0).toFixed(2)}</span>
-                        </div>
-                    </div>
+                    <button type="button" class="flex-1 min-w-0 text-left cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">
+                        <span class="block font-bold text-[#1a201c] text-sm truncate">${nomHtml}</span>
+                        <span class="flex items-center gap-2 mt-0.5 min-w-0">
+                            <span class="text-xs font-mono text-[#5a655d] truncate min-w-0">${codHtml}</span>
+                            <span class="text-sm font-bold text-[#1b3a2b] tabular-nums font-display whitespace-nowrap shrink-0">S/ ${Number(item.precio || 0).toFixed(2)}</span>
+                        </span>
+                    </button>
 
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs px-2.5 py-1 rounded-xl ${badgeClass}">${item.stock} un.</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-xs px-2.5 py-1 rounded-lg tabular-nums ${badgeClass}">${item.stock} un.</span>
                         
-                        <button onclick="abrirModalEdicion('${codAttr}')" class="w-8 h-8 rounded-xl bg-white/80 active:scale-90 border border-white flex items-center justify-center text-slate-600 shadow-sm cursor-pointer">
-                            <i class="fa-solid fa-pen text-xs"></i>
+                        <button type="button" onclick="abrirModalEdicion('${codAttr}')" aria-label="Editar ${nomHtml}" class="w-10 h-10 rounded-xl btn-secondary flex items-center justify-center text-[#434d46] cursor-pointer">
+                            <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
                         </button>
 
-                        ${modoMama ? '' : `<button onclick="pedirConfirmacionEliminar('${codAttr}')" class="w-8 h-8 rounded-xl bg-red-50 active:scale-90 border border-red-100 flex items-center justify-center text-red-500 shadow-sm cursor-pointer">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        ${modoMama ? '' : `<button type="button" onclick="pedirConfirmacionEliminar('${codAttr}')" aria-label="Eliminar ${nomHtml}" class="w-10 h-10 rounded-xl btn-danger-soft flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
                         </button>`}
                     </div>
                 </div>
             `);
 
             rowsD.push(`
-                <tr class="hover:bg-emerald-50/40 transition-colors">
-                    <td class="p-4">
-                        ${fotoHtml ? `<img src="${fotoHtml}" class="w-10 h-10 rounded-xl object-cover border border-white shadow-sm" onerror="this.style.display='none'">` : '<div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-box text-xs"></i></div>'}
+                <tr class="hover:bg-[#f3f9f5]/70 transition-colors">
+                    <td class="p-3.5">
+                        ${fotoHtml ? `<img src="${fotoHtml}" alt="" class="w-10 h-10 rounded-xl object-cover border border-[#dfe3d9]" onerror="this.style.display='none'">` : '<div class="w-10 h-10 rounded-xl bg-[#f4f5f0] border border-[#dfe3d9] flex items-center justify-center text-[#5a655d]"><i class="fa-solid fa-box text-xs" aria-hidden="true"></i></div>'}
                     </td>
-                    <td class="p-4 font-mono font-bold text-xs text-slate-500">${codHtml}</td>
-                    <td class="p-4 font-bold text-xs text-emerald-800">
-                        <span class="bg-emerald-50 border border-emerald-200/50 px-2.5 py-1 rounded-lg">${catHtml}</span>
+                    <td class="p-3.5 font-mono font-semibold text-xs text-[#5a655d]">${codHtml}</td>
+                    <td class="p-3.5 font-bold text-xs text-[#1b3a2b]">
+                        <span class="bg-[#e6f2eb] border border-[#c3dfd0] px-2.5 py-1 rounded-lg">${catHtml}</span>
                     </td>
-                    <td class="p-4 font-black text-slate-900 hover:text-emerald-700 cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">${nomHtml}</td>
-                    <td class="p-4 font-bold text-slate-500">S/ ${Number(item.precioCosto || 0).toFixed(2)}</td>
-                    <td class="p-4 font-black text-emerald-700">S/ ${Number(item.precio || 0).toFixed(2)}</td>
-                    <td class="p-4">
-                        <span class="text-xs px-3 py-1 rounded-xl ${badgeClass}">${item.stock} un.</span>
+                    <td class="p-3.5 font-bold text-[#1a201c] hover:text-[#234d38] cursor-pointer" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')">${nomHtml}</td>
+                    <td class="p-3.5 text-right font-semibold text-[#5a655d] tabular-nums">S/ ${Number(item.precioCosto || 0).toFixed(2)}</td>
+                    <td class="p-3.5 text-right font-bold text-[#1b3a2b] tabular-nums">S/ ${Number(item.precio || 0).toFixed(2)}</td>
+                    <td class="p-3.5 text-right">
+                        <span class="text-xs px-2.5 py-1 rounded-lg tabular-nums ${badgeClass}">${item.stock} un.</span>
                     </td>
-                    <td class="p-4 text-center">
+                    <td class="p-3.5 text-center">
                         <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')" title="Ver en POS" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-barcode text-xs"></i>
+                            <button type="button" onclick="mostrarDetallesProducto('${codAttr}'); cambiarTab('verificar')" aria-label="Ver ${nomHtml} en punto de venta" title="Ver en POS" class="w-9 h-9 rounded-xl btn-secondary flex items-center justify-center text-[#434d46] cursor-pointer">
+                                <i class="fa-solid fa-barcode text-xs" aria-hidden="true"></i>
                             </button>
-                            <button onclick="abrirModalEdicion('${codAttr}')" title="Editar" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-pen text-xs"></i>
+                            <button type="button" onclick="abrirModalEdicion('${codAttr}')" aria-label="Editar ${nomHtml}" title="Editar" class="w-9 h-9 rounded-xl btn-secondary flex items-center justify-center text-[#434d46] cursor-pointer">
+                                <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
                             </button>
-                            ${modoMama ? '' : `<button onclick="pedirConfirmacionEliminar('${codAttr}')" title="Eliminar" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center text-red-600 shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            ${modoMama ? '' : `<button type="button" onclick="pedirConfirmacionEliminar('${codAttr}')" aria-label="Eliminar ${nomHtml}" title="Eliminar" class="w-9 h-9 rounded-xl btn-danger-soft flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
                             </button>`}
                         </div>
                     </td>
@@ -363,6 +409,13 @@ function renderizarInventario() {
             `);
         }
     });
+
+    if (rowsM.length === 0) {
+        const noMatch = `<div class="text-center py-10 px-4 text-[#5a655d]"><p class="text-sm font-bold text-[#1a201c]">Sin resultados</p><p class="text-xs mt-1">Prueba con otro nombre o cambia la categoría.</p></div>`;
+        listaM.innerHTML = noMatch;
+        listaD.innerHTML = `<tr><td colspan="8">${noMatch}</td></tr>`;
+        return;
+    }
 
     listaM.innerHTML = rowsM.join('');
     listaD.innerHTML = rowsD.join('');
@@ -457,6 +510,28 @@ function renderizarInventario() {
         currentY = 0;
     }, { passive: true });
 })();
+
+// Cerrar modales activos con tecla Escape para mejor accesibilidad
+window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const modales = [
+        ['modal-scanner', () => cerrarCamara()],
+        ['modal-confirmar-eliminar', () => cerrarConfirmarEliminar()],
+        ['modal-confirmar-reinicio-caja', () => cerrarModalConfirmarReinicioCaja()],
+        ['modal-anular-venta', () => cerrarModalAnularVenta()],
+        ['modal-venta-manual', () => cerrarModalVentaManual()],
+        ['modal-ticket', () => cerrarModalTicket()],
+        ['modal-edicion', () => cerrarModalEdicion()],
+        ['modal-carrito', () => cerrarModalCarrito()]
+    ];
+    for (const [id, cerrar] of modales) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+            cerrar();
+            break;
+        }
+    }
+});
 
 actualizarBadge();
 actualizarIndicadorCola();
